@@ -13,8 +13,8 @@ export function AppSidebar() {
             <SideMenuHeader>
                 <Link href="/" className="no-underline">
                     <Row gap="2">
-                        <Icon src="/app-icon.svg" size="m" color="highlight" />
-                        <span className="text-2xl font-bold text-highlight">{APP_NAME}</span>
+                        <Icon src="/app-icon.svg" size="l" color="highlight" />
+                        <span className="text-2xl font-bold text-highlight pt-3">{APP_NAME}</span>
                     </Row>
                 </Link>
             </SideMenuHeader>
