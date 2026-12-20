@@ -1,0 +1,101 @@
+# Builds the Docker image, pushes it to Artifact Registry and deploys it to Cloud Run and to GKE.
+# Called by release-dev.yml and release-prod.yml. Secrets and variables come from the GitHub environment (dev or prod),
+# created by the Terraform files in terraform/: see DEPLOY.md.
+
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: The GitHub environment to deploy with (dev or prod).
+        required: true
+        type: string
+
+env:
+  REGION: europe-west1
+
+jobs:
+  deploy:
+    name: Build & deploy to Cloud Run and GKE
+    environment: ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+
+    # One deploy at a time per environment: a second push waits instead of racing the first one
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the app's name and version
+        run: |
+          echo "APP_NAME=$(node -p "require('./package.json').name")" >> $GITHUB_ENV
+          echo "APP_VERSION=$(node -p "require('./package.json').version")" >> $GITHUB_ENV
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.CICD_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+        with:
+          project_id: ${{ secrets.GCP_PID }}
+          install_components: gke-gcloud-auth-plugin
+
+      # Every commit gets its own tag: GKE only rolls out when the image changes, so a reused tag would not deploy
+      - name: Set the image name (<version>-<short sha>)
+        run: echo "IMAGE=${{ env.REGION }}-docker.pkg.dev/${{ secrets.GCP_PID }}/${{ env.APP_NAME }}/${{ env.APP_NAME }}:${{ env.APP_VERSION }}-${GITHUB_SHA::7}" >> $GITHUB_ENV
+
+      - name: Check whether the image already exists
+        run: |
+          # Re-running the job for the same commit: skip build and push, just redeploy.
+          if OUT=$(gcloud artifacts docker images describe "$IMAGE" 2>&1); then
+            echo "Image $IMAGE already exists, skipping build and push."
+            echo "IMAGE_EXISTS=true" >> $GITHUB_ENV
+          elif echo "$OUT" | grep -qiE "not found|NOT_FOUND"; then
+            echo "IMAGE_EXISTS=false" >> $GITHUB_ENV
+          else
+            echo "::error::Could not check the image in Artifact Registry: $OUT"
+            exit 1
+          fi
+
+      - name: Build the Docker image
+        if: env.IMAGE_EXISTS != 'true'
+        run: |
+          gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+          docker build \
+            --build-arg AUTH_API_ENDPOINT=${{ vars.AUTH_API_ENDPOINT }} \
+            --build-arg GOOGLE_CLIENT_ID=${{ vars.GOOGLE_CLIENT_ID }} \
+            -t $IMAGE .
+
+      - name: Push the Docker image
+        if: env.IMAGE_EXISTS != 'true'
+        run: docker push $IMAGE
+
+      # Remove this step if the app is not deployed on Cloud Run (and section 5 of the toto-terra file)
+      - name: Deploy to Cloud Run
+        run: |
+          gcloud run deploy ${{ env.APP_NAME }} \
+            --project=${{ secrets.GCP_PID }} \
+            --service-account=${{ secrets.SERVICE_ACCOUNT }} \
+            --image=$IMAGE \
+            --platform=managed \
+            --region=${{ env.REGION }} \
+            --allow-unauthenticated
+
+      # Remove these two steps if the app is not deployed on GKE (and the toto-terra-gke files)
+      - name: Get GKE credentials
+        uses: google-github-actions/get-gke-credentials@v3
+        with:
+          project_id: ${{ vars.GKE_PROJECT_ID }}
+          cluster_name: ${{ vars.GKE_CLUSTER_NAME }}
+          location: ${{ vars.GKE_CLUSTER_LOCATION }}
+
+      # The Deployment and its container are named after the app (toto-terra-gke workloads file).
+      # Until that file is applied the Deployment does not exist, and this step fails: see "First deploy" in DEPLOY.md.
+      - name: Deploy to GKE
+        run: |
+          kubectl -n ${{ vars.GKE_NAMESPACE }} set image deployment/${{ env.APP_NAME }} ${{ env.APP_NAME }}=$IMAGE
+          kubectl -n ${{ vars.GKE_NAMESPACE }} rollout status deployment/${{ env.APP_NAME }} --timeout=5m

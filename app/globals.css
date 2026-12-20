@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Makes the font-family token use the Comfortaa loaded by next/font in layout.tsx. See the toto-design README. */
+body {
+    --tds-font-family-base: var(--font-comfortaa), sans-serif;
+}

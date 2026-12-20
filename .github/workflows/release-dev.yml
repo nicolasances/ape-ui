@@ -1,0 +1,17 @@
+name: Dev Release
+
+on:
+  push:
+    branches:
+      - 'feature/**'
+      - dev
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+
+jobs:
+  release-dev:
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: dev
+    secrets: inherit

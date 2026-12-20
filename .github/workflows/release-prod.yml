@@ -1,0 +1,17 @@
+name: Prod Release
+
+on:
+  push:
+    branches:
+      - 'release/**'
+      - main
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+
+jobs:
+  release-prod:
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: prod
+    secrets: inherit
