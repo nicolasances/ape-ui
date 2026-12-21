@@ -1,0 +1,29 @@
+import { Button, Icon, Row, Skeleton } from 'toto-design'
+
+/** The running count and the "New task" button, on one line. Without a count it shows a placeholder, or nothing if the first load `failed`. */
+export function SummaryLine({ runningCount, failed = false }: { runningCount: number | undefined, failed?: boolean }) {
+
+    return (
+        <Row justify="between" gap="3">
+            <RunningCount runningCount={runningCount} failed={failed} />
+            <Button label="New task" icon={<Icon src="/icons/plus.svg" />} className="shrink-0" />
+        </Row>
+    )
+}
+
+/** "3 agents running" with a large number, "1 agent running", or "No agents running". */
+function RunningCount({ runningCount, failed }: { runningCount: number | undefined, failed: boolean }) {
+
+    if (runningCount === undefined && failed) return null
+
+    if (runningCount === undefined) return <div aria-busy="true" aria-label="Loading the running agents"><Skeleton className="h-8 w-40" /></div>
+
+    if (runningCount === 0) return <p className="text-2xl text-primary">No agents running</p>
+
+    return (
+        <Row gap="2" align="end">
+            <span className="text-4xl font-bold text-highlight">{runningCount}</span>
+            <span className="text-xl text-primary">{runningCount === 1 ? 'agent running' : 'agents running'}</span>
+        </Row>
+    )
+}
