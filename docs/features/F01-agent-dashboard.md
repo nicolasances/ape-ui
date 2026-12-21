@@ -102,8 +102,10 @@ These are **critical open points** for the real integration. They do not block t
 
 ## 7. Open Questions
 
+> Note: the mock (TD4) has 3 completed tasks (one of them without issue title), not 2, so that it has 6 tasks today with 2 running.
+
 | # | Question | Notes |
 |---|----------|-------|
-| OQ1 | Which toto-design token gives the "lime" of the running circle, and is there a motion token for the slow blink? | To check in toto-design while building. If missing, it's a toto-design gap, not a reason to use raw values. |
+| OQ1 | ~~Which toto-design token gives the "lime" of the running circle, and is there a motion token for the slow blink?~~ **Resolved:** lime is `--tds-color-surface-highlight`; the blink runs for `--tds-motion-pulse` × 2.5 (2 s), in `app/globals.css`. toto-design has no status indicator, so `StatusCircle` is an app component and a toto-design candidate. | Resolved. |
 | OQ2 | The layout was designed without a wireframe, from the description. Validate it on screen once built. | |
 | OQ3 | Backend gaps G1–G4 to be planned in ape-tasks. The response shape of G1 is set by this feature's client. | |
