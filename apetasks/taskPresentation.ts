@@ -40,14 +40,15 @@ export function repoName(repoURL: string): string {
 /**
  * @param {ApeTask} task - The task.
  *
- * @returns {string} "repo #issue: issue title", or just "repo #issue" when the task has no issue title.
+ * @returns {string} "repo #issue".
  */
-export function rowTitle(task: ApeTask): string {
+export function issueLabel(task: ApeTask): string {
 
-    const issue = `${repoName(task.repoURL)} #${task.issueNumber}`
-
-    return task.issueTitle ? `${issue}: ${task.issueTitle}` : issue
+    return `${repoName(task.repoURL)} #${task.issueNumber}`
 }
+
+/** What a tile shows when the task has no issue title. */
+export const NO_ISSUE_TITLE = 'No issue title'
 
 /**
  * @param {ApeTask} task - The task.

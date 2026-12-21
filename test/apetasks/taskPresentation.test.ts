@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { ApeTask } from '../../apetasks/ApeTask'
-import { durationOf, formatClock, formatDuration, repoName, rowTitle, startOf, statusOf } from '../../apetasks/taskPresentation'
+import { durationOf, formatClock, formatDuration, repoName, issueLabel, startOf, statusOf } from '../../apetasks/taskPresentation'
 
 function aTask(overrides: Partial<ApeTask> = {}): ApeTask {
 
@@ -50,16 +50,11 @@ describe('repoName', () => {
     })
 })
 
-describe('rowTitle', () => {
+describe('issueLabel', () => {
 
-    it('is "repo #issue: title"', () => {
+    it('is "repo #issue"', () => {
 
-        assert.equal(rowTitle(aTask()), 'ape-ui #7: Add the dashboard')
-    })
-
-    it('is just "repo #issue" without a title', () => {
-
-        assert.equal(rowTitle(aTask({ issueTitle: undefined })), 'ape-ui #7')
+        assert.equal(issueLabel(aTask()), 'ape-ui #7')
     })
 })
 

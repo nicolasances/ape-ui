@@ -7,31 +7,45 @@ body {
     --tds-font-family-base: var(--font-comfortaa), sans-serif;
 }
 
-/* The status circle of a task row. Colors are toto-design tokens: toto-design has no status indicator (see StatusCircle). */
-.status-circle {
-    display: inline-block;
-    flex-shrink: 0;
+/* The status pill of a task tile. Colors are toto-design tokens: toto-design has no status indicator (see StatusPill). */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tds-spacing-1-5);
+    padding: var(--tds-spacing-0-5) var(--tds-spacing-2-5);
     border-radius: var(--tds-radius-full);
+    color: var(--tds-color-text-primary);
 }
 
-.status-circle--running {
-    background-color: var(--tds-color-surface-highlight);
-    animation: status-circle-blink calc(var(--tds-motion-pulse) * 2.5) ease-in-out infinite alternate;
+.status-pill--running { background-color: var(--tds-color-surface-highlight); }
+
+.status-pill--completed {
+    background-color: var(--tds-color-feedback-success-bg);
+    color: var(--tds-color-feedback-success-fg);
 }
 
-.status-circle--completed {
-    background-color: var(--tds-color-feedback-success-border);
+.status-pill--errored {
+    background-color: var(--tds-color-feedback-danger-bg);
+    color: var(--tds-color-feedback-danger-fg);
 }
 
-.status-circle--errored {
-    background-color: var(--tds-color-feedback-danger-border);
+.status-pill__dot {
+    flex-shrink: 0;
+    width: var(--tds-spacing-1-5);
+    height: var(--tds-spacing-1-5);
+    border-radius: var(--tds-radius-full);
+    background-color: currentColor;
 }
 
-@keyframes status-circle-blink {
+.status-pill--running .status-pill__dot {
+    animation: status-pill-blink calc(var(--tds-motion-pulse) * 2.5) ease-in-out infinite alternate;
+}
+
+@keyframes status-pill-blink {
     from { opacity: 1; }
     to { opacity: 0.25; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .status-circle--running { animation: none; }
+    .status-pill--running .status-pill__dot { animation: none; }
 }

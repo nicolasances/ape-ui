@@ -19,4 +19,4 @@ Future journeys, not in scope (see [idea §4](../idea.md#4-future-features)): "S
 
 ## Cross-cutting shared components
 
-None. The status circle is used by the dashboard only.
+None. The status pill is used by the dashboard only.
