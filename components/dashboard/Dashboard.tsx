@@ -1,11 +1,11 @@
 'use client'
 
-import { Section, Stack } from 'toto-design'
+import { Stack } from 'toto-design'
 import { statusOf } from '../../apetasks/taskPresentation'
 import { useNow } from '../../dashboard/useNow'
 import { useTodaysTasks } from '../../dashboard/useTodaysTasks'
 import { SummaryLine } from './SummaryLine'
-import { TodayPanel } from './TodayPanel'
+import { TodaySection } from './TodaySection'
 
 /** The Agent Dashboard: how many agents are running, and today's task runs. Polls on its own. */
 export function Dashboard() {
@@ -17,9 +17,7 @@ export function Dashboard() {
     return (
         <Stack gap="6">
             <SummaryLine runningCount={runningCount} failed={state.phase === 'error'} />
-            <Section>
-                <TodayPanel state={state} now={now} onRetry={retry} />
-            </Section>
+            <TodaySection state={state} now={now} onRetry={retry} />
         </Stack>
     )
 }
