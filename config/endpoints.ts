@@ -1,5 +1,5 @@
 /** The backend APIs the app calls. Add a name here, and its environment variable below, for each new API. */
-export type ApiName = 'auth'
+export type ApiName = 'auth' | 'apeTasks'
 
 /**
  * The base URL of each API, from the environment.
@@ -8,6 +8,7 @@ export type ApiName = 'auth'
  */
 const ENDPOINTS: Record<ApiName, string | undefined> = {
     auth: process.env.NEXT_PUBLIC_AUTH_API_ENDPOINT,
+    apeTasks: process.env.NEXT_PUBLIC_APE_TASKS_API_ENDPOINT,
 }
 
 /**

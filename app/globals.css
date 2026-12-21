@@ -6,3 +6,32 @@
 body {
     --tds-font-family-base: var(--font-comfortaa), sans-serif;
 }
+
+/* The status circle of a task row. Colors are toto-design tokens: toto-design has no status indicator (see StatusCircle). */
+.status-circle {
+    display: inline-block;
+    flex-shrink: 0;
+    border-radius: var(--tds-radius-full);
+}
+
+.status-circle--running {
+    background-color: var(--tds-color-surface-highlight);
+    animation: status-circle-blink calc(var(--tds-motion-pulse) * 2.5) ease-in-out infinite alternate;
+}
+
+.status-circle--completed {
+    background-color: var(--tds-color-feedback-success-border);
+}
+
+.status-circle--errored {
+    background-color: var(--tds-color-feedback-danger-border);
+}
+
+@keyframes status-circle-blink {
+    from { opacity: 1; }
+    to { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .status-circle--running { animation: none; }
+}
