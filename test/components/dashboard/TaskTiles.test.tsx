@@ -110,37 +110,37 @@ describe('SummaryLine', () => {
 
     it('says "No agents running" when none is running', () => {
 
-        const html = renderToStaticMarkup(<SummaryLine runningCount={0} />)
+        const html = renderToStaticMarkup(<SummaryLine runningCount={0} onNewTask={() => {}} />)
 
         assert.match(html, /No agents running/)
     })
 
     it('says "1 agent running" for one', () => {
 
-        assert.match(renderToStaticMarkup(<SummaryLine runningCount={1} />), />1<.*agent running/s)
+        assert.match(renderToStaticMarkup(<SummaryLine runningCount={1} onNewTask={() => {}} />), />1<.*agent running/s)
     })
 
     it('says "3 agents running" for three', () => {
 
-        assert.match(renderToStaticMarkup(<SummaryLine runningCount={3} />), />3<.*agents running/s)
+        assert.match(renderToStaticMarkup(<SummaryLine runningCount={3} onNewTask={() => {}} />), />3<.*agents running/s)
     })
 
     it('shows a placeholder instead of a number while loading', () => {
 
-        const html = renderToStaticMarkup(<SummaryLine runningCount={undefined} />)
+        const html = renderToStaticMarkup(<SummaryLine runningCount={undefined} onNewTask={() => {}} />)
 
         assert.match(html, /aria-busy="true"/)
     })
 
     it('shows no number when the first load failed', () => {
 
-        const html = renderToStaticMarkup(<SummaryLine runningCount={undefined} failed />)
+        const html = renderToStaticMarkup(<SummaryLine runningCount={undefined} failed onNewTask={() => {}} />)
 
         assert.doesNotMatch(html, /\d agents? running|aria-busy/)
     })
 
     it('has a New task button', () => {
 
-        assert.match(renderToStaticMarkup(<SummaryLine runningCount={2} />), /New task/)
+        assert.match(renderToStaticMarkup(<SummaryLine runningCount={2} onNewTask={() => {}} />), /New task/)
     })
 })
