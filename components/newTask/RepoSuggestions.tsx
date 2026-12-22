@@ -2,13 +2,13 @@ import { List, ListItem } from 'toto-design'
 import { SearchState } from '../../github/DebouncedSearch'
 import { GitHubRepo } from '../../github/GitHubRepo'
 
-/** The dropdown of the repository search: the suggestions (name, and the description in secondary text), or "Searching…", "No repositories match" or "Search failed". Shows nothing while idle. */
+/** The dropdown of the repository search, under the pill and aligned to its right edge: the suggestions (name, and the description in secondary text), or "Searching…", "No repositories match" or "Search failed". Shows nothing while idle. */
 export function RepoSuggestions({ id, state, activeIndex, onSelect }: { id: string, state: SearchState<GitHubRepo>, activeIndex: number, onSelect: (repo: GitHubRepo) => void }) {
 
     if (state.phase === 'idle') return null
 
     return (
-        <div id={id} className="bg-surface-raised rounded-xl">
+        <div id={id} className="absolute right-0 top-full mt-1 w-max max-w-xs min-w-full z-raised-2 bg-surface-raised rounded-xl shadow-md">
             <Content state={state} activeIndex={activeIndex} onSelect={onSelect} />
         </div>
     )

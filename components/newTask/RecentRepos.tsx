@@ -1,11 +1,11 @@
-import { Button, Row, Skeleton, Stack } from 'toto-design'
+import { Button, Icon, Row, Skeleton, Stack } from 'toto-design'
 import { LoadState } from '../../github/useLoaded'
 import { GitHubRepo } from '../../github/GitHubRepo'
 
 /** The number of placeholder chips while loading. */
 const PLACEHOLDER_COUNT = 6
 
-/** The repos most recently pushed to, as chips. Clicking one selects it, and the selected one is marked. Has its own loading, empty and error states. */
+/** The repos most recently pushed to, as outlined chips with a repo icon. Clicking one selects it, and the selected one is marked. Has its own loading, empty and error states. */
 export function RecentRepos({ state, selectedName, onSelect, onRetry }: { state: LoadState<GitHubRepo[]>, selectedName?: string, onSelect: (repo: GitHubRepo) => void, onRetry: () => void }) {
 
     return (
@@ -38,7 +38,7 @@ function Content({ state, selectedName, onSelect, onRetry }: { state: LoadState<
 
     return (
         <Row gap="2" wrap>
-            {state.data.map(repo => <Button key={repo.name} label={repo.name} size="s" variant={repo.name === selectedName ? 'filled' : 'primary'} aria-pressed={repo.name === selectedName} onClick={() => onSelect(repo)} />)}
+            {state.data.map(repo => <Button key={repo.name} label={repo.name} icon={<Icon src="/icons/repo.svg" />} size="s" variant={repo.name === selectedName ? 'filled' : 'primary'} aria-pressed={repo.name === selectedName} onClick={() => onSelect(repo)} />)}
         </Row>
     )
 }

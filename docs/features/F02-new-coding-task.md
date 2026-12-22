@@ -1,6 +1,6 @@
 # F02 New Coding Task
 
-> **Implementation status (v0.2.0):** the screen, the search, the issues panel and the confirmation overlay are built on the mocked GitHub client (`github/GitHubAPI.ts`, `mocks/mockGitHub.ts`). **Starting the task is not wired yet:** confirming (button or Enter) only closes the overlay, and there is no loading or error state on it. Still open: TD4, the start-task parts of §3 and §4, and SC6 and SC7. The autocomplete announces its active suggestion in a live region instead of `aria-activedescendant`, because toto-design's `ListItem` takes no `id`.
+> **Implementation status (v0.2.0, layout updated in v0.2.1):** the screen, the search, the issues panel and the confirmation overlay are built on the mocked GitHub client (`github/GitHubAPI.ts`, `mocks/mockGitHub.ts`). **Starting the task is not wired yet:** confirming (button or Enter) only closes the overlay, and there is no loading or error state on it. Still open: TD4, the start-task parts of §3 and §4, and SC6 and SC7. The autocomplete announces its active suggestion in a live region instead of `aria-activedescendant`, because toto-design's `ListItem` takes no `id`.
 
 ## 1. Purpose & Scope
 
@@ -10,7 +10,7 @@ Only **coding** tasks exist for now, so the page has no task-type choice.
 
 GitHub data (repos, issues) is **mocked** for now, behind the API client the real GitHub proxy will use (idea N1). Starting the task is **real**: it calls ape-tasks `POST /tasks`, which exists.
 
-> **Designed without wireframe.** The layout comes from the description in [idea §6](../idea.md#6-new-coding-task). See OQ1.
+> **Layout:** follows the mockup [mockups/F02-new-coding-task.png](./mockups/F02-new-coding-task.png) (see OQ1, resolved).
 
 **Out of scope**:
 - Other task types, and a task-type choice.
@@ -34,23 +34,23 @@ GitHub data (repos, issues) is **mocked** for now, behind the API client the rea
 
 ## 3. Interfaces
 
-**Screen(s):** New coding task, at `/tasks/new`. Reached from the dashboard's "New task" button (F01). Not in the side menu. No wireframe (see the note in §1). Built with toto-design (`Screen`, `Section`, `Stack`, `Row`, `Card`, `List`, `ListItem`, `TextInput`, `Button`, `Icon`, `Skeleton`, `Loader`), styled only with toto-design tokens.
+**Screen(s):** New coding task, at `/tasks/new`. Reached from the dashboard's "New task" button (F01). Not in the side menu. Layout per the mockup [mockups/F02-new-coding-task.png](./mockups/F02-new-coding-task.png). Built with toto-design (`Screen`, `Section`, `Stack`, `Row`, `Card`, `List`, `ListItem`, `TextInput`, `Button`, `Icon`, `Skeleton`, `Loader`), styled only with toto-design tokens.
 
 **Components:**
 
 | Screen | Component Name | Description | Expected Behavior |
 |--------|----------------|-------------|-------------------|
-| New coding task | Page header | The title "New coding task", the secondary text "Pick an issue for an agent to implement", and a back control to the dashboard. | Back returns to the dashboard and starts nothing. |
-| New coding task | Recent repositories | The 6 repos most recently pushed to, as compact clickable tiles or chips showing the repo name. | Clicking one selects that repo. The selected repo is marked. Placeholders while loading. If loading fails: a short message and "Retry", and the rest of the page still works. |
-| New coding task | Repository search | A text field "Find a repository" with a dropdown of up to 8 suggestions (repo name, and its description in secondary text when there is one). | Suggestions appear from 2 typed characters, about 300 ms after typing stops. Up/Down move through them, Enter or click selects, Escape closes the dropdown. Shows "No repositories match" or "Search failed" in the dropdown. Selecting a repo fills nothing in the field: it clears the field and selects the repo. |
-| New coding task | Selected repository bar | Shown once a repo is selected: the repo name, a link to it on GitHub, and a control to clear the selection. | Clearing goes back to "Latest issues". |
-| New coding task | Issues panel | One list, with a heading that depends on the selection: "Latest issues" (no repo selected: the 10 newest open issues in the user's repos or created by the user) or "Open issues in {repo}" (a repo selected). Each row: "repo #number" (small), the issue title (2 lines at most, then "…"), and the creation date in secondary text ("3 days ago"). | Rows are clickable (hover and press feedback) and open the confirmation overlay. Loading: placeholder rows. Empty: "No open issues" (latest) or "No open issues in {repo}". Error: message and "Retry". Selecting a repo replaces the list. Fetches made stale by a newer selection are ignored. |
+| New coding task | Page header | A round, outlined back button on the left. The title "New coding task" and the secondary text "Pick an issue for an agent to implement" are centered. | Back returns to the dashboard and starts nothing. |
+| New coding task | Recent repositories | The label "Recent repositories", then the 6 repos most recently pushed to as outlined chips with a repo icon. | Clicking one selects that repo, shown as selected (filled, `aria-pressed`). Placeholder chips while loading. If loading fails: a short message and "Retry", and the rest of the page still works. |
+| New coding task | Repository search | A compact "Search" pill with a search icon and a `/` key hint, on the right of the repos row. It is the real field: no visible label, accessible name "Find a repository", and a fixed width that does not change while typing. Up to 8 suggestions (repo name, and its description in secondary text) drop down under the pill, aligned to its right edge. | Suggestions appear from 2 typed characters, about 300 ms after typing stops. Up/Down move through them, Enter or click selects, Escape closes the dropdown. Shows "No repositories match" or "Search failed" in the dropdown. Selecting a repo clears the field and selects the repo. Pressing `/` anywhere on the page focuses the pill, except while typing in a field or while the confirmation overlay is open. Usable while the repos load or fail. |
+| New coding task | Issues heading | A large heading: "Latest issues" (no repo selected) or "Open issues in {repo}" (a repo selected), with the count ("10 issues", "1 issue") on the right. With a repo selected, a clear (✕) control sits next to the heading. | Clear goes back to "Latest issues". The count shows only when there are issues. There is no separate selected-repository bar: the clear control and the card's GitHub link replace it. |
+| New coding task | Issues by repo | One card per repo. The card header shows the repo icon, the repo name, "· N issues" ("· 1 issue") and an open-in-GitHub link on the right. Each row shows `#number`, the issue title (2 lines at most, then "…") and the age ("3 days ago"), right-aligned. | Rows are clickable (hover and press feedback) and open the confirmation overlay. Groups are ordered by their newest issue, rows newest first inside a group. Grouping never changes which issues are shown. With a repo selected there is a single card. Loading: 2 placeholder cards of 3 placeholder rows, no count. Empty: "No open issues" or "No open issues in {repo}" under the heading, no card, no count. Error: "Couldn't load the issues." and "Retry". Selecting a repo replaces the list. Fetches made stale by a newer selection are ignored. |
 | New coding task | Confirmation overlay | A dark backdrop over the whole screen (all of it, menu included) with a centered card: "Start a coding task?", the repo and "#number title" of the issue, a link to the issue on GitHub, a "Base branch" text field filled in with the repo's default branch, a "Cancel" button and a primary "Start coding task" button. | Opens on an issue click, with focus on "Start coding task". **Enter** confirms, from the button or from the base branch field. Escape, "Cancel" or a click on the backdrop closes it without starting anything. Focus stays inside the overlay while it is open and returns to the clicked issue when it closes. While starting: the button shows a loader, and both buttons and Enter are disabled. On failure: the overlay stays open with the error message and the button becomes "Try again". On success: go to the dashboard. |
 
 **Additional Notes:**
 - **The three lists load on their own:** recent repos, latest issues and repo search each have their own loading, empty and error state. One failing does not block the others.
 - **Selection in the URL:** the selected repo is kept in the page URL (e.g. `/tasks/new?repo=ape-tasks`), so reload and the browser back button keep it.
-- **Phones:** one column: header, search, recent repos (wrapping or scrolling sideways), then the issues panel. The overlay card fills the width, with the page margin. The phone header title shows the app name, because the page is not in the side menu (`pageTitle` falls back to it).
+- **Phones:** the header stays centered. The search pill moves to its own full-width row above the chips, and the chips wrap. Cards are full width, and each row shows `#number` and the title with the age under the title. On tablet and desktop, chips and pill share a row: if the chips do not fit they wrap, and the pill stays on the right of the first row. The overlay card fills the width, with the page margin. The phone header title shows the app name, because the page is not in the side menu (`pageTitle` falls back to it).
 - **Backdrop color:** the idea asks for black at 70%. toto-design's overlay token `--tds-color-surface-overlay` is black at **60%**. The overlay uses the token (see TD5, OQ2).
 - **Return to the dashboard:** after a successful start, the dashboard shows "Task started" for a few seconds (owned by F01, see F01 §3). The dashboard is still mocked, so the new task is not in its list until G1 exists.
 
@@ -120,7 +120,7 @@ GitHub data (repos, issues) is **mocked** for now, behind the API client the rea
 
 | # | Question | Notes |
 |---|----------|-------|
-| OQ1 | The layout was designed without a wireframe, from the description. Validate it on screen once built. | Designed without wireframe. |
+| OQ1 | ~~The layout was designed without a wireframe, from the description.~~ | **Resolved:** the mockup [mockups/F02-new-coding-task.png](./mockups/F02-new-coding-task.png) gives the layout, applied in §3 (issue #10). |
 | OQ2 | The idea asks for a backdrop of black at 70%. toto-design's overlay token is 60%. Is 60% fine, or should toto-design get a darker overlay token? | The overlay uses the 60% token for now. |
 | OQ3 | `POST /tasks` is real but the issues are mocked: confirming a mocked issue queues a real agent-coder run on that issue URL. Should the mock point to real issues of a sandbox repo, or to issue numbers that do not exist (the task then fails at the agent)? | Decide before testing against a deployed ape-tasks. |
 | OQ4 | Who hosts the GitHub proxy (GH1–GH4): ape-tasks, or a new service? Which GitHub credential does it use (a fine-grained read-only token, or a GitHub App)? | Decides the API name and endpoint variable (TD8). |
