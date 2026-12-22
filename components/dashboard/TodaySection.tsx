@@ -11,8 +11,7 @@ export function TodaySection({ state, now, onRetry }: { state: TodaysTasksState,
         <Stack gap="3">
             <Stack gap="1">
                 <Row gap="3" align="end">
-                    <h2 className="text-3xl font-bold text-primary">Today</h2>
-                    <span className="text-sm text-secondary">{date}</span>
+                    <span className="text-base text-secondary">{date}</span>
                 </Row>
                 <RefreshNote state={state} />
             </Stack>
