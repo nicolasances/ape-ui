@@ -1,6 +1,6 @@
 # F02 New Coding Task
 
-> **Implementation status (v0.2.0):** the screen, the search, the issues panel and the confirmation overlay are built on the mocked GitHub client (`github/GitHubAPI.ts`, `mocks/mockGitHub.ts`). **Starting the task is not wired yet:** confirming (button or Enter) only closes the overlay, and there is no loading or error state on it. Still open: TD4, the start-task parts of §3 and §4, and SC6 and SC7. The autocomplete announces its active suggestion in a live region instead of `aria-activedescendant`, because toto-design's `ListItem` takes no `id`.
+> **Implementation status (v0.2.0, layout updated in v0.2.1):** the screen, the search, the issues panel and the confirmation overlay are built on the mocked GitHub client (`github/GitHubAPI.ts`, `mocks/mockGitHub.ts`). **Starting the task is not wired yet:** confirming (button or Enter) only closes the overlay, and there is no loading or error state on it. Still open: TD4, the start-task parts of §3 and §4, and SC6 and SC7. The autocomplete announces its active suggestion in a live region instead of `aria-activedescendant`, because toto-design's `ListItem` takes no `id`.
 
 ## 1. Purpose & Scope
 

@@ -8,4 +8,4 @@ export const APP_SHORT_NAME = 'Ape'
 export const APP_DESCRIPTION = 'Control plane for Agents in the Toto Ecosystem.'
 
 /** The version of the app, shown in Settings. Bump it on each release. */
-export const APP_VERSION = '0.2.0'
+export const APP_VERSION = '0.2.1'
