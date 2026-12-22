@@ -1,12 +1,12 @@
 import { Button, Icon, Row, Skeleton } from 'toto-design'
 
-/** The running count and the "New task" button, on one line. Without a count it shows a placeholder, or nothing if the first load `failed`. */
-export function SummaryLine({ runningCount, failed = false }: { runningCount: number | undefined, failed?: boolean }) {
+/** The running count and the "New task" button, on one line. Without a count it shows a placeholder, or nothing if the first load `failed`. "New task" calls `onNewTask`. */
+export function SummaryLine({ runningCount, failed = false, onNewTask }: { runningCount: number | undefined, failed?: boolean, onNewTask: () => void }) {
 
     return (
         <Row justify="between" gap="3">
             <RunningCount runningCount={runningCount} failed={failed} />
-            <Button label="New task" icon={<Icon src="/icons/plus.svg" />} className="shrink-0" />
+            <Button label="New task" icon={<Icon src="/icons/plus.svg" />} className="shrink-0" onClick={onNewTask} />
         </Row>
     )
 }
