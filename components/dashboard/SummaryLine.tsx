@@ -22,8 +22,8 @@ function RunningCount({ runningCount, failed }: { runningCount: number | undefin
 
     return (
         <Row gap="0" align="end">
-            <div className="text-xl font-bold text-highlight bg-surface-accent px-3 rounded-tl-xl rounded-bl-xl">{runningCount}</div>
-            <div className="text-xl text-primary bg-surface-raised px-3 rounded-tr-xl rounded-br-xl">{runningCount === 1 ? 'agent running' : 'agents running'}</div>
+            <div className="text-lg font-bold text-highlight bg-surface-accent px-3 py-1 rounded-tl-2xl rounded-bl-2xl">{runningCount}</div>
+            <div className="text-lg  text-primary bg-surface-raised px-3 py-1 rounded-tr-2xl rounded-br-2xl">{runningCount === 1 ? 'agent running' : 'agents running'}</div>
         </Row>
     )
 }
