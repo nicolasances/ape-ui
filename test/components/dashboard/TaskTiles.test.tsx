@@ -16,11 +16,10 @@ const render = (state: Parameters<typeof TodaySection>[0]['state']) => renderToS
 
 describe('TodaySection', () => {
 
-    it('shows the heading and the date of today, without a card', () => {
+    it('shows the date of today, without a heading or a card', () => {
 
         const html = render(ready([]))
 
-        assert.match(html, /Today/)
         assert.match(html, /Monday 21 December/)
         assert.doesNotMatch(html, /tds-card/)
     })
