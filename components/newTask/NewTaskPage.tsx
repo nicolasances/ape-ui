@@ -42,7 +42,7 @@ export function NewTaskPage() {
                     <RepoSearch inputRef={searchRef} text={search.text} state={search.state} onTextChange={search.setText} onSelect={select} />
                 </div>
             </div>
-            <IssuesPanel heading={repoName ? `Open issues in ${repoName}` : 'Latest issues'} emptyText={repoName ? `No open issues in ${repoName}` : 'No open issues'} state={issues.state} now={new Date()} onPick={setPickedIssue} onRetry={issues.retry} />
+            <IssuesPanel heading={repoName ? `Open issues in ${repoName}` : 'Latest issues'} emptyText={repoName ? `No open issues in ${repoName}` : 'No open issues'} state={issues.state} now={new Date()} onPick={setPickedIssue} onRetry={issues.retry} onClear={repoName ? () => router.push(newTaskPath()) : undefined} />
             {pickedIssue && <ConfirmTaskOverlay issue={pickedIssue} onClose={() => setPickedIssue(undefined)} />}
         </Stack>
     )
