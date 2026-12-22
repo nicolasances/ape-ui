@@ -1,10 +1,11 @@
 import Link from 'next/link'
-import { Icon, Row, SideMenu, SideMenuHeader } from 'toto-design'
+import { Icon, Row, SideMenu, SideMenuFooter, SideMenuHeader, SideMenuSpacer } from 'toto-design'
 import { APP_NAME } from '../../config/app'
 import { AppMenuItems } from './AppMenuItems'
+import { UserButton } from './UserButton'
 
 /**
- * The navigation on wide screens: a SideMenu sidebar with the app's brand block and the menu items.
+ * The navigation on wide screens: a SideMenu sidebar with the app's brand block, the menu items and the user button at the bottom.
  */
 export function AppSidebar() {
 
@@ -19,6 +20,10 @@ export function AppSidebar() {
                 </Link>
             </SideMenuHeader>
             <AppMenuItems />
+            <SideMenuSpacer />
+            <SideMenuFooter>
+                <UserButton />
+            </SideMenuFooter>
         </SideMenu>
     )
 }

@@ -19,4 +19,6 @@ Future journeys, not in scope (see [idea §4](../idea.md#4-future-features)): "S
 
 ## Cross-cutting shared components
 
-None. The status pill is used by the dashboard only.
+- **User button and avatar** (`components/frame/UserButton.tsx`, `UserAvatar.tsx`): at the bottom of the side menu (sidebar on wide screens, overlay on phones), so on every screen. It shows who is signed in and opens a popover with a Log off button. Toto-design candidates: Avatar and Popover.
+
+The status pill is used by the dashboard only.

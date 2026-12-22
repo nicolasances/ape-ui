@@ -15,7 +15,7 @@ export interface AuthState {
     signOut: () => void                                     // Signs out.
 }
 
-const AuthContext = createContext<AuthState | undefined>(undefined)
+export const AuthContext = createContext<AuthState | undefined>(undefined)
 
 /** Thrown when useAuth is called outside AuthProvider. */
 class MissingAuthProviderError extends Error {
