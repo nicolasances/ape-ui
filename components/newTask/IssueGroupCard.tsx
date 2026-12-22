@@ -9,9 +9,9 @@ export function IssueGroupCard({ group, now, onPick }: { group: IssueGroup, now:
     const { repo, issues } = group
 
     return (
-        <Card>
-            <CardHeader as="h3" title={`${repo.name} · ${issueCount(issues.length)}`} icon={<Icon src="/icons/repo.svg" size="s" />}
-                trailing={<a href={repo.webURL} target="_blank" rel="noopener noreferrer" aria-label={`${repo.name} on GitHub`} className="text-highlight"><Icon src="/icons/open-in-new.svg" size="s" /></a>} />
+        <Card variant='raised'>
+            <CardHeader band as="h3" title={`${repo.name} · ${issueCount(issues.length)}`} icon={<Icon src="/icons/repo.svg" size="s" />}
+                trailing={<a href={repo.webURL} target="_blank" rel="noopener noreferrer" aria-label={`${repo.name} on GitHub`}><Icon src="/icons/open-in-new.svg" size="s" /></a>} />
             <List dividers>
                 {issues.map(issue => <IssueRow key={issue.webURL} issue={issue} now={now} onPick={onPick} />)}
             </List>
