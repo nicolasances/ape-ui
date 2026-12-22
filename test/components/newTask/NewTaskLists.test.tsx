@@ -17,6 +17,14 @@ describe('PageHeader', () => {
         assert.match(html, /Pick an issue for an agent to implement/)
         assert.match(html, /aria-label="Back to the dashboard"/)
     })
+
+    it('centers the title and the secondary text', () => {
+
+        const html = renderToStaticMarkup(<PageHeader onBack={noop} />)
+
+        assert.match(html, /<h1[^>]*text-center/)
+        assert.match(html, /<p[^>]*text-center[^>]*>Pick an issue/)
+    })
 })
 
 describe('RecentRepos', () => {
@@ -30,6 +38,18 @@ describe('RecentRepos', () => {
         assert.match(html, /ape-ui/)
         assert.equal(html.match(/aria-pressed="true"/g)?.length, 1)
         assert.match(html, /aria-pressed="true"[^>]*>.*ape-tasks/s)
+    })
+
+    it('shows a repo icon on every chip', async () => {
+
+        const repos = await new GitHubAPI().getRecentRepos()
+
+        const html = renderToStaticMarkup(<RecentRepos state={{ phase: 'ready', data: repos }} onSelect={noop} onRetry={noop} />)
+
+        const chips = html.split('<button').slice(1)
+
+        assert.equal(chips.length, repos.length)
+        chips.forEach(chip => assert.match(chip, /repo\.svg/))
     })
 
     it('shows busy placeholders while loading', () => {
