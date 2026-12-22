@@ -2,15 +2,14 @@
 
 ## 1. Purpose & Scope
 
-The home page shows, at a glance, how many agents are running and how today's task runs are going. This feature owns the **Dashboard (Home)** screen (`/`) end to end: the screen, its components, the polling, the ape-tasks API client and the mock data behind it. It is journey **J1 "Check on the agents"** of [00-user-journeys.md](./00-user-journeys.md).
+The home page shows, at a glance, how many agents are running and how today's task runs are going. This feature owns the **Dashboard (Home)** screen (`/`) end to end: the screen, its components, the polling, the ape-tasks API client behind it. It is journey **J1 "Check on the agents"** of [00-user-journeys.md](./00-user-journeys.md).
 
-All data is **mocked** for now: a fixed dataset in its own file, behind the same API client the real backend will use.
+The data comes from ape-tasks: `GET /apetasks/tasks?from&to` ([contract](https://github.com/nicolasances/ape-tasks/blob/main/docs/interfaces/api-endpoints.md#get-tasks), ape-tasks 1.7.0), through the API client.
 
 **Out of scope**:
 - Starting a task: the "New task" button opens the New coding task page, owned by [F02](./F02-new-coding-task.md).
 - A task detail screen: tiles look clickable but do nothing (future feature "Task detail").
 - Tasks from other days, filters, search.
-- Calling the real ape-tasks backend: the endpoints it needs do not exist yet (see §5.1 Missing).
 
 ## 2. Key User Stories
 
@@ -56,6 +55,8 @@ All data is **mocked** for now: a fixed dataset in its own file, behind the same
 - **Start time:** `startedAt`, or `createdAt` if the task has not started yet. Shown as `HH:mm` in local time.
 - **Duration:** from the start time to `endedAt` for a stopped task, or to now for a running task. Formatted as `45s`, `12m`, `1h 05m`.
 - **Tile label and title:** the label is the repository name (the last part of the repository URL, without `.git`), `#` and the issue number ("repo #issue"). The title is the issue title. Without a title, the tile shows "No issue title".
+- **Tasks without repo or issue** (created before ape-tasks 1.7.0, which left those fields out): the label shows what the task has: "repo #12", or "repo" alone, or "Unknown issue" (muted) when there is no repo either. These tasks still count and show as usual.
+- **Agent type:** shown as the backend sends it (e.g. `agent-coder`), with no mapping in the UI.
 - **Polling:** fetch today's tasks every 10 s while the page is visible. Stop when the tab is hidden. Fetch right away when it becomes visible again. Only one request at a time: skip a poll if the last one has not answered yet.
 - **Day change:** the day boundaries are computed again at every poll, so after midnight the list starts over empty without a reload.
 
@@ -63,11 +64,11 @@ All data is **mocked** for now: a fixed dataset in its own file, behind the same
 
 | # | Decision | Rationale |
 |---|----------|-----------|
-| TD1 | The screen gets its data only through an **ape-tasks API client** (one class, on top of toto-react's `TotoAPI`, per `CLAUDE.md`), with a method that reads today's tasks. | One place to swap the mock for the real backend. |
+| TD1 | The screen gets its data only through an **ape-tasks API client** (one class, on top of toto-react's `TotoAPI`, per `CLAUDE.md`), with a method that reads today's tasks. | One place that knows the backend. |
 | TD2 | The client's request and response follow the **target** endpoint (G1–G3 in §5.1), not today's backend. | The frontend drives the backend. The swap is then a change inside the client only. |
-| TD3 | The mock data lives in **one file under a `mocks/` folder**, read by the client. It is a **fixed** dataset: no timers, no simulated status changes. | Easy to find, swap and delete. |
-| TD4 | The mock dataset covers every state: about 6 tasks created today (2 running, of which 1 `REQUESTED` and 1 `STARTED`; 2 completed; 1 errored; 1 without an issue title), plus 1 task created yesterday that the day filter must drop. The dates are computed from the current day so the mock always has "today" tasks. | Exercises every tile variant and the day filter. |
-| TD5 | The day filter and the sort are applied by the client to whatever it receives (mock or backend). | The mock stays a plain list. The rules hold even if the backend sends more. |
+| TD5 | The day filter and the sort are applied by the client to whatever it receives from ape-tasks. | The rules hold even if the backend sends more. |
+| TD8 | The client is a **tolerant reader**: the `ApeTask` type holds only the fields the dashboard uses (`taskId` as sent by the backend; `repoURL`, `issueURL`, `issueNumber`, `issueTitle` optional) and ignores the others. | Old tasks lack fields, and the backend may add more. |
+| TD9 | Any failure (400, 500, network) goes to the existing error states. The ape-tasks URL is `NEXT_PUBLIC_APE_TASKS_API_ENDPOINT`, passed at build time (see `DEPLOY.md`). | No new UI. |
 | TD6 | Add `apeTasks` to the endpoint config, with the variable `NEXT_PUBLIC_APE_TASKS_API_ENDPOINT`, and add it to `.env.example` (create the file if missing). | Ready for the real client. |
 | TD7 | The status pill is an app component, styled with toto-design tokens (success and danger feedback colors, and the lime accent). toto-design has no status indicator. | No raw colors (CLAUDE.md). |
 
@@ -75,17 +76,14 @@ All data is **mocked** for now: a fixed dataset in its own file, behind the same
 
 | Component or Screen | API Integration | Description |
 |---------------------|-----------------|-------------|
-| Dashboard (count, Today grid) | Mock, in place of `GET /apetasks/tasks?from=…&to=…` (does not exist yet) | Reads today's tasks with status, what they are about, and their times. |
+| Dashboard (count, Today grid) | `GET /apetasks/tasks?from=…&to=…` (G1–G3, done) | Reads today's tasks with status, what they are about, and their times. |
 
 **Missing**
 
-These are **critical open points** for the real integration. They do not block this feature, which runs on the mock. Also listed in [idea §5](../idea.md#5-backend-gaps-ape-tasks).
+These are open points in ape-tasks. They do not block this feature. G1–G3 are done (ape-tasks [#19](https://github.com/nicolasances/ape-tasks/issues/19), version 1.7.0). Also listed in [idea §5](../idea.md#5-backend-gaps-ape-tasks).
 
 | Component or Screen | Missing API endpoint |
 |---------------------|----------------------|
-| Dashboard (count, Today grid) | **G1:** `GET /tasks?from=<ISO instant>&to=<ISO instant>`, returning the tasks created in that range, sorted by `createdAt` descending. ape-tasks has no endpoint that reads tasks today. |
-| Task tile (title) | **G2:** `repoURL`, `issueURL` and the issue title on the task record and in the list response. Today the repo and issue are only in the GCS Task File, and the title nowhere. |
-| Task tile (start time, duration) | **G3:** `startedAt` and `endedAt` as top-level task fields, set by the service from the status updates. |
 | Status pill | **G4:** a final failure, separate from a retryable `ERRORED`, which can go back to `STARTED` today. |
 
 ## 6. Success Criteria
@@ -93,23 +91,21 @@ These are **critical open points** for the real integration. They do not block t
 | # | Criterion | Notes |
 |---|-----------|-------|
 | SC1 | The home page shows the running count and the "New task" button on one line, the button on the far right, on phone and desktop widths. | |
-| SC2 | With the mock, the grid shows the 6 tasks of today as tiles, most recent first, and not the one from yesterday. It has 3 columns on desktop, 2 on tablet and 1 on phone, and the tiles of a row have the same height. | |
-| SC3 | The count shows "2 agents running", and equals the number of Running pills. | With the mock of TD4. |
+| SC2 | With ape-tasks running, the grid shows today's tasks as tiles, most recent first, and not the one from yesterday. It has 3 columns on desktop, 2 on tablet and 1 on phone, and the tiles of a row have the same height. | |
+| SC3 | The count equals the number of Running pills. | |
 | SC4 | Running tiles are dark and have a lime pill whose dot blinks slowly. Completed and errored tiles are light, with a green and a red pill with a still dot. With reduced motion, nothing blinks. | |
 | SC5 | Durations of running tiles tick every second. Those of stopped tiles don't. | |
 | SC6 | "New task" and the tiles react to hover and press. "New task" opens `/tasks/new`. Clicking a tile does nothing and shows no error. | |
 | SC11 | After a task is started on the New coding task page, the dashboard shows "Task started" for a few seconds. A reload of the dashboard does not show it. | |
-| SC7 | The first-load (6 placeholder tiles), empty, first-load error (with Retry) and failed-poll states show as described in §3. A task without issue title shows "No issue title". | Checked with tests on the client or the screen, by making the mock empty or failing. |
+| SC7 | The first-load (6 placeholder tiles), empty, first-load error (with Retry) and failed-poll states show as described in §3. A task without issue title shows "No issue title", one without repo and issue shows "Unknown issue". | Checked with tests on the client and the tile, using the client's test seam. |
 | SC8 | The list is fetched every 10 s while the tab is visible, not while it is hidden, and right away when it becomes visible again. | |
-| SC9 | Deleting the `mocks/` folder and changing only the API client is enough to call a real backend. | Review check. |
+| SC9 | The dashboard reads the real tasks, and `mocks/mockTasks.ts` no longer exists. | Review check. |
 | SC10 | No raw colors, sizes or spacing: only toto-design components and tokens. | Per CLAUDE.md. |
 
 ## 7. Open Questions
-
-> Note: the mock (TD4) has 3 completed tasks (one of them without issue title), not 2, so that it has 6 tasks today with 2 running.
 
 | # | Question | Notes |
 |---|----------|-------|
 | OQ1 | ~~Which toto-design token gives the "lime" of the running circle, and is there a motion token for the slow blink?~~ **Resolved:** lime is `--tds-color-surface-highlight`; the blink runs for `--tds-motion-pulse` × 2.5 (2 s), in `app/globals.css`. toto-design has no status indicator, so `StatusPill` (was `StatusCircle`) is an app component and a toto-design candidate. | Resolved. |
 | OQ2 | ~~The layout was designed without a wireframe, from the description. Validate it on screen once built.~~ **Resolved:** the layout follows the [mockup](./mockups/F01-dashboard-tiles.png): a grid of task tiles (issue #3). | Resolved. |
-| OQ3 | Backend gaps G1–G4 to be planned in ape-tasks. The response shape of G1 is set by this feature's client. | |
+| OQ3 | ~~Backend gaps G1–G3.~~ **Resolved** by ape-tasks 1.7.0. G4 remains open. | G4 open. |

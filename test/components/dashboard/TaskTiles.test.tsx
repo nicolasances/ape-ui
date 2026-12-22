@@ -8,7 +8,7 @@ const now = new Date(2026, 11, 21, 14, 30)
 
 function aTask(id: string, overrides: Partial<ApeTask> = {}): ApeTask {
 
-    return { id, status: 'STARTED', agentType: 'coder', repoURL: 'https://github.com/nicolasances/ape-ui.git', issueURL: 'https://github.com/nicolasances/ape-ui/issues/7', issueNumber: 7, issueTitle: 'Add the dashboard', createdAt: new Date(2026, 11, 21, 9, 0).toISOString(), startedAt: new Date(2026, 11, 21, 9, 1).toISOString(), ...overrides }
+    return { taskId: id, status: 'STARTED', agentType: 'coder', repoURL: 'https://github.com/nicolasances/ape-ui.git', issueURL: 'https://github.com/nicolasances/ape-ui/issues/7', issueNumber: 7, issueTitle: 'Add the dashboard', createdAt: new Date(2026, 11, 21, 9, 0).toISOString(), startedAt: new Date(2026, 11, 21, 9, 1).toISOString(), ...overrides }
 }
 
 const ready = (tasks: ApeTask[], refreshFailed = false, lastUpdated = now) => ({ phase: 'ready' as const, tasks, lastUpdated, refreshFailed })
@@ -64,6 +64,14 @@ describe('TodaySection', () => {
         assert.match(html, /Add the dashboard/)
         assert.match(html, />coder</)
         assert.match(html, /· started 09:01/)
+    })
+
+    it('shows the fallbacks for a task without repo, issue or title', () => {
+
+        const html = render(ready([aTask('a', { repoURL: undefined, issueURL: undefined, issueNumber: undefined, issueTitle: undefined })]))
+
+        assert.match(html, /Unknown issue/)
+        assert.match(html, /No issue title/)
     })
 
     it('shows "No issue title" for a task without one', () => {

@@ -67,6 +67,7 @@ jobs:
           gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
           docker build \
             --build-arg AUTH_API_ENDPOINT=${{ vars.AUTH_API_ENDPOINT }} \
+            --build-arg APE_TASKS_API_ENDPOINT=${{ vars.APE_TASKS_API_ENDPOINT }} \
             --build-arg GOOGLE_CLIENT_ID=${{ vars.GOOGLE_CLIENT_ID }} \
             -t $IMAGE .
 

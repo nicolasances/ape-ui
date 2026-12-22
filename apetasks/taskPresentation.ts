@@ -20,7 +20,7 @@ export function statusOf(task: ApeTask, log: (message: string) => void = message
     if (task.status === 'COMPLETED') return 'completed'
     if (task.status === 'ERRORED') return 'errored'
 
-    log(`Unknown status "${task.status}" on task ${task.id}: shown as errored`)
+    log(`Unknown status "${task.status}" on task ${task.taskId}: shown as errored`)
 
     return 'errored'
 }
@@ -37,14 +37,21 @@ export function repoName(repoURL: string): string {
     return lastPart.replace(/\.git$/, '')
 }
 
+/** What a tile shows when the task has neither repo nor issue. */
+export const UNKNOWN_ISSUE = 'Unknown issue'
+
 /**
  * @param {ApeTask} task - The task.
  *
- * @returns {string} "repo #issue".
+ * @returns {string} What the task has of "repo #issue": "repo #12", "repo" alone, or "Unknown issue" when there is no repo.
  */
 export function issueLabel(task: ApeTask): string {
 
-    return `${repoName(task.repoURL)} #${task.issueNumber}`
+    if (!task.repoURL) return UNKNOWN_ISSUE
+
+    const repo = repoName(task.repoURL)
+
+    return task.issueNumber === undefined ? repo : `${repo} #${task.issueNumber}`
 }
 
 /** What a tile shows when the task has no issue title. */

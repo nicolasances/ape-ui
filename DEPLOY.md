@@ -39,6 +39,7 @@ The GitHub environments the toto-terra file creates:
 | Secret | `GCP_PID` | The Google Cloud project ID. |
 | Secret | `SERVICE_ACCOUNT` | The email of the service account Cloud Run runs the app as. |
 | Variable | `AUTH_API_ENDPOINT` | The base URL of toto-ms-auth. |
+| Variable | `APE_TASKS_API_ENDPOINT` | The base URL of ape-tasks: the dashboard calls `GET <base>/tasks`, so it must include the `/apetasks` prefix if the gateway routes by it. |
 | Variable | `GOOGLE_CLIENT_ID` | The OAuth client ID. |
 | Variable | `GKE_PROJECT_ID`, `GKE_CLUSTER_NAME`, `GKE_CLUSTER_LOCATION` | The GKE cluster to deploy to. |
 | Variable | `GKE_NAMESPACE` | The environment's namespace: `dev` or `prod`. |
@@ -71,6 +72,6 @@ When you add an API to `config/endpoints.ts`, add its variable in three places: 
 ## Build the image locally
 
 ```sh
-docker build --build-arg AUTH_API_ENDPOINT=... --build-arg GOOGLE_CLIENT_ID=... -t my-app .
+docker build --build-arg AUTH_API_ENDPOINT=... --build-arg APE_TASKS_API_ENDPOINT=... --build-arg GOOGLE_CLIENT_ID=... -t my-app .
 docker run -p 8080:8080 my-app
 ```

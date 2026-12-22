@@ -4,7 +4,7 @@ import { durationOf, formatClock, formatDuration, repoName, issueLabel, startOf,
 
 function aTask(overrides: Partial<ApeTask> = {}): ApeTask {
 
-    return { id: 't', status: 'STARTED', agentType: 'coder', repoURL: 'https://github.com/nicolasances/ape-ui.git', issueURL: 'https://github.com/nicolasances/ape-ui/issues/7', issueNumber: 7, issueTitle: 'Add the dashboard', createdAt: new Date(2026, 11, 21, 9, 0).toISOString(), ...overrides }
+    return { taskId: 't', status: 'STARTED', agentType: 'coder', repoURL: 'https://github.com/nicolasances/ape-ui.git', issueURL: 'https://github.com/nicolasances/ape-ui/issues/7', issueNumber: 7, issueTitle: 'Add the dashboard', createdAt: new Date(2026, 11, 21, 9, 0).toISOString(), ...overrides }
 }
 
 describe('statusOf', () => {
@@ -55,6 +55,16 @@ describe('issueLabel', () => {
     it('is "repo #issue"', () => {
 
         assert.equal(issueLabel(aTask()), 'ape-ui #7')
+    })
+
+    it('shows the repo alone when there is no issue number', () => {
+
+        assert.equal(issueLabel(aTask({ issueNumber: undefined })), 'ape-ui')
+    })
+
+    it('shows "Unknown issue" when there is no repo', () => {
+
+        assert.equal(issueLabel(aTask({ repoURL: undefined, issueNumber: undefined })), 'Unknown issue')
     })
 })
 
