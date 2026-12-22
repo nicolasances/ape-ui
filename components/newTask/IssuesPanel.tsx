@@ -16,7 +16,7 @@ export function IssuesPanel({ heading, emptyText, state, now, onPick, onRetry, o
         <Stack gap="3">
             <Row gap="3" justify="between" align="center">
                 <Row gap="2" align="center">
-                    <h2 className="text-3xl text-primary">{heading}</h2>
+                    <h2 className="text-2xl text-primary">{heading}</h2>
                     {onClear && <Button variant="ghost" size="s" icon={<Icon src="/icons/close.svg" />} aria-label="Clear the selected repository" onClick={onClear} />}
                 </Row>
                 {count && <p className="text-sm text-secondary">{count}</p>}
