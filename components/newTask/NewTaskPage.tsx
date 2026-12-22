@@ -1,25 +1,37 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Button, Icon, Row, Stack } from 'toto-design'
 import { GitHubAPI } from '../../github/GitHubAPI'
+import { GitHubRepo } from '../../github/GitHubRepo'
 import { useLoaded } from '../../github/useLoaded'
+import { useRepoSearch } from '../../github/useRepoSearch'
 import { IssuesPanel } from './IssuesPanel'
+import { newTaskPath } from './newTaskPath'
 import { RecentRepos } from './RecentRepos'
+import { RepoSearch } from './RepoSearch'
+import { SelectedRepoBar } from './SelectedRepoBar'
 
-/** The New coding task screen (F02): the header, the recent repos and the latest open issues. */
+/** The New coding task screen (F02): the header, the search, the recent repos, the selected repo, and the issues. The selected repo is kept in the URL (`?repo=`). */
 export function NewTaskPage() {
 
     const router = useRouter()
+    const repoName = useSearchParams().get('repo') ?? undefined
     const api = new GitHubAPI()
+    const search = useRepoSearch()
     const recentRepos = useLoaded(() => api.getRecentRepos(), 'recent-repos')
-    const latestIssues = useLoaded(() => api.getLatestIssues(), 'latest-issues')
+    const selectedRepo = useLoaded(() => repoName ? api.getRepo(repoName) : Promise.resolve(undefined), `repo:${repoName ?? ''}`)
+    const issues = useLoaded(() => repoName ? api.getIssuesOfRepo(repoName) : api.getLatestIssues(), `issues:${repoName ?? ''}`)
+
+    const select = (repo: GitHubRepo) => { search.clear(); router.push(newTaskPath(repo.name)) }
 
     return (
         <Stack gap="6">
             <PageHeader onBack={() => router.push('/')} />
-            <RecentRepos state={recentRepos.state} onSelect={() => {}} onRetry={recentRepos.retry} />
-            <IssuesPanel heading="Latest issues" emptyText="No open issues" state={latestIssues.state} now={new Date()} onPick={() => {}} onRetry={latestIssues.retry} />
+            <RepoSearch text={search.text} state={search.state} onTextChange={search.setText} onSelect={select} />
+            <RecentRepos state={recentRepos.state} selectedName={repoName} onSelect={select} onRetry={recentRepos.retry} />
+            {repoName && <SelectedRepoBar name={repoName} repo={selectedRepo.state.phase === 'ready' ? selectedRepo.state.data : undefined} onClear={() => router.push(newTaskPath())} />}
+            <IssuesPanel heading={repoName ? `Open issues in ${repoName}` : 'Latest issues'} emptyText={repoName ? `No open issues in ${repoName}` : 'No open issues'} state={issues.state} now={new Date()} onPick={() => {}} onRetry={issues.retry} />
         </Stack>
     )
 }
