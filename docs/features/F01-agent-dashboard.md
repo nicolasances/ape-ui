@@ -7,7 +7,7 @@ The home page shows, at a glance, how many agents are running and how today's ta
 All data is **mocked** for now: a fixed dataset in its own file, behind the same API client the real backend will use.
 
 **Out of scope**:
-- Starting a task: the "New task" button is shown but does nothing (future feature "Start a task").
+- Starting a task: the "New task" button opens the New coding task page, owned by [F02](./F02-new-coding-task.md).
 - A task detail screen: tiles look clickable but do nothing (future feature "Task detail").
 - Tasks from other days, filters, search.
 - Calling the real ape-tasks backend: the endpoints it needs do not exist yet (see §5.1 Missing).
@@ -21,6 +21,7 @@ All data is **mocked** for now: a fixed dataset in its own file, behind the same
 | US3 | see from a blinking status pill that a task is still running, and from a green or red pill how it ended | I can spot failures without reading anything |
 | US4 | see what each task is about (repo, issue) and when it started and how long it took | I know which piece of work each run is |
 | US5 | have the dashboard update on its own | I don't have to reload the page |
+| US6 | open the New coding task page from "New task", and see "Task started" when I come back after starting one | I can start an agent from the dashboard and know it worked |
 
 ## 3. Interfaces
 
@@ -32,7 +33,8 @@ All data is **mocked** for now: a fixed dataset in its own file, behind the same
 |--------|----------------|-------------|-------------------|
 | Dashboard | Summary line | One line: the running count on the left, the "New task" button on the far right. | Stays on one line on every screen width. On narrow screens the button may shrink to icon only (with an accessible label). |
 | Dashboard | Running count | A large number with its label: "1 agent running", "3 agents running", "No agents running". | Shows the number of running tasks in today's list. Shows a placeholder during the first load. |
-| Dashboard | New task button | A primary button "New task" with a plus icon. | Enabled, but clicking it does nothing for now. |
+| Dashboard | New task button | A primary button "New task" with a plus icon. | Opens the New coding task page (`/tasks/new`, [F02](./F02-new-coding-task.md)). |
+| Dashboard | Task started notice | A short message "Task started", shown when the user lands on the dashboard right after starting a task on the New coding task page (F02). | Shows for a few seconds, then goes away. Not shown on a normal visit or after a reload. Announced to screen readers. |
 | Dashboard | Today header | A plain section heading "Today" with today's date as secondary text (e.g. "Monday 21 December"), on the page background. No card around the tasks. | Shows the note "Couldn't refresh, last updated HH:mm" under it when a later poll fails. |
 | Dashboard | Task grid | The tasks as tiles, most recent first, left to right then top to bottom. 3 columns on desktop, 2 on tablet or narrow desktop, 1 (full width) on phone. All tiles in a row have the same height. | Shows the loading (6 placeholder tiles of the size of real ones), empty ("No tasks today") and error (message and "Retry") states in place of the tiles. |
 | Dashboard | Task tile | Top line: status pill on the left, duration in large text on the right. Then "repo #issue" (small) and the issue title (large, 2 lines at most, then "…"; "No issue title" in a muted color when missing). A divider, then the agent icon, the agent type and "· started HH:mm". Two styles: dark while running, light once stopped (Completed or Errored). | Hover and press feedback like a clickable tile, but no action. Duration ticks every second while running, and is fixed once stopped. |
@@ -95,7 +97,8 @@ These are **critical open points** for the real integration. They do not block t
 | SC3 | The count shows "2 agents running", and equals the number of Running pills. | With the mock of TD4. |
 | SC4 | Running tiles are dark and have a lime pill whose dot blinks slowly. Completed and errored tiles are light, with a green and a red pill with a still dot. With reduced motion, nothing blinks. | |
 | SC5 | Durations of running tiles tick every second. Those of stopped tiles don't. | |
-| SC6 | "New task" and the tiles react to hover and press, and clicking them does nothing and shows no error. | |
+| SC6 | "New task" and the tiles react to hover and press. "New task" opens `/tasks/new`. Clicking a tile does nothing and shows no error. | |
+| SC11 | After a task is started on the New coding task page, the dashboard shows "Task started" for a few seconds. A reload of the dashboard does not show it. | |
 | SC7 | The first-load (6 placeholder tiles), empty, first-load error (with Retry) and failed-poll states show as described in §3. A task without issue title shows "No issue title". | Checked with tests on the client or the screen, by making the mock empty or failing. |
 | SC8 | The list is fetched every 10 s while the tab is visible, not while it is hidden, and right away when it becomes visible again. | |
 | SC9 | Deleting the `mocks/` folder and changing only the API client is enough to call a real backend. | Review check. |
