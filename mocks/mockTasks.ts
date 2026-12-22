@@ -20,7 +20,7 @@ export function buildMockTasks(now: Date): ApeTask[] {
 
     return [
         task('t1', 'REQUESTED', 'coder', 'ape-ui', 7, 'Add the settings screen', at(0.98)),
-        task('t2', 'STARTED', 'coder', 'ape-tasks', 12, 'Add GET /tasks with a date range', at(0.85), at(0.86)),
+        task('t2', 'STARTED', 'coder', 'ape-tasks', 12, 'Add GET /tasks with a date range but this is also very long and even longer...', at(0.85), at(0.86)),
         task('t3', 'COMPLETED', 'reviewer', 'toto-ms-auth', 31, 'Refresh tokens before they expire', at(0.6), at(0.61), at(0.7)),
         task('t4', 'ERRORED', 'coder', 'toto-react', 4, 'Support Next 16 in TotoAPI', at(0.45), at(0.46), at(0.5)),
         task('t5', 'COMPLETED', 'coder', 'ape-ui', 5, undefined, at(0.3), at(0.31), at(0.4)),
