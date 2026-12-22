@@ -1,11 +1,14 @@
 'use client'
 
 import { useRouter, useSearchParams } from 'next/navigation'
+import { useState } from 'react'
 import { Button, Icon, Row, Stack } from 'toto-design'
 import { GitHubAPI } from '../../github/GitHubAPI'
+import { GitHubIssue } from '../../github/GitHubIssue'
 import { GitHubRepo } from '../../github/GitHubRepo'
 import { useLoaded } from '../../github/useLoaded'
 import { useRepoSearch } from '../../github/useRepoSearch'
+import { ConfirmTaskOverlay } from './ConfirmTaskOverlay'
 import { IssuesPanel } from './IssuesPanel'
 import { newTaskPath } from './newTaskPath'
 import { RecentRepos } from './RecentRepos'
@@ -19,6 +22,7 @@ export function NewTaskPage() {
     const repoName = useSearchParams().get('repo') ?? undefined
     const api = new GitHubAPI()
     const search = useRepoSearch()
+    const [pickedIssue, setPickedIssue] = useState<GitHubIssue>()
     const recentRepos = useLoaded(() => api.getRecentRepos(), 'recent-repos')
     const selectedRepo = useLoaded(() => repoName ? api.getRepo(repoName) : Promise.resolve(undefined), `repo:${repoName ?? ''}`)
     const issues = useLoaded(() => repoName ? api.getIssuesOfRepo(repoName) : api.getLatestIssues(), `issues:${repoName ?? ''}`)
@@ -31,7 +35,8 @@ export function NewTaskPage() {
             <RepoSearch text={search.text} state={search.state} onTextChange={search.setText} onSelect={select} />
             <RecentRepos state={recentRepos.state} selectedName={repoName} onSelect={select} onRetry={recentRepos.retry} />
             {repoName && <SelectedRepoBar name={repoName} repo={selectedRepo.state.phase === 'ready' ? selectedRepo.state.data : undefined} onClear={() => router.push(newTaskPath())} />}
-            <IssuesPanel heading={repoName ? `Open issues in ${repoName}` : 'Latest issues'} emptyText={repoName ? `No open issues in ${repoName}` : 'No open issues'} state={issues.state} now={new Date()} onPick={() => {}} onRetry={issues.retry} />
+            <IssuesPanel heading={repoName ? `Open issues in ${repoName}` : 'Latest issues'} emptyText={repoName ? `No open issues in ${repoName}` : 'No open issues'} state={issues.state} now={new Date()} onPick={setPickedIssue} onRetry={issues.retry} />
+            {pickedIssue && <ConfirmTaskOverlay issue={pickedIssue} onClose={() => setPickedIssue(undefined)} />}
         </Stack>
     )
 }
