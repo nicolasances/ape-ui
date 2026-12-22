@@ -21,12 +21,12 @@ export function TaskTile({ task, now }: { task: ApeTask, now: Date }) {
                     <StatusPill status={status} />
                     <span className="text-2xl font-bold">{formatDuration(durationOf(task, now))}</span>
                 </Row>
-                <span className={`text-sm ${label === UNKNOWN_ISSUE ? mutedClass : ''}`}>{label}</span>
-                <span className={`text-xl line-clamp-2 grow text-left ${task.issueTitle ? '' : mutedClass}`}>{task.issueTitle || NO_ISSUE_TITLE}</span>
+                <span className={`text-base ${label === UNKNOWN_ISSUE ? mutedClass : ''}`}>{label}</span>
+                <span className={`text-lg line-clamp-2 grow text-left ${task.issueTitle ? '' : mutedClass}`}>{task.issueTitle || NO_ISSUE_TITLE}</span>
                 <Row gap="2" className={`border-t pt-2 text-sm ${running ? 'border-on-accent' : 'border-default'}`}>
                     <Icon src="/icons/robot.svg" size="s" />
                     <span>{task.agentType}</span>
-                    <span>{`· started ${formatClock(startOf(task))}`}</span>
+                    <span>{` | started ${formatClock(startOf(task))}`}</span>
                 </Row>
             </Stack>
         </Card>
