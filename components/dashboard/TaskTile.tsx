@@ -1,6 +1,6 @@
 import { Card, Icon, Row, Stack } from 'toto-design'
 import { ApeTask } from '../../apetasks/ApeTask'
-import { durationOf, formatClock, formatDuration, issueLabel, NO_ISSUE_TITLE, startOf, statusOf } from '../../apetasks/taskPresentation'
+import { durationOf, formatClock, formatDuration, issueLabel, NO_ISSUE_TITLE, UNKNOWN_ISSUE, startOf, statusOf } from '../../apetasks/taskPresentation'
 import { StatusPill } from './StatusPill'
 
 /**
@@ -11,6 +11,8 @@ export function TaskTile({ task, now }: { task: ApeTask, now: Date }) {
 
     const status = statusOf(task)
     const running = status === 'running'
+    const mutedClass = running ? 'text-on-sidebar-dim' : 'text-secondary'
+    const label = issueLabel(task)
 
     return (
         <Card variant={running ? 'filled' : 'subtle'} onClick={() => {}} className="h-full">
@@ -19,8 +21,8 @@ export function TaskTile({ task, now }: { task: ApeTask, now: Date }) {
                     <StatusPill status={status} />
                     <span className="text-2xl font-bold">{formatDuration(durationOf(task, now))}</span>
                 </Row>
-                <span className="text-sm">{issueLabel(task)}</span>
-                <span className={`text-xl line-clamp-2 grow text-left ${task.issueTitle ? '' : running ? 'text-on-sidebar-dim' : 'text-secondary'}`}>{task.issueTitle || NO_ISSUE_TITLE}</span>
+                <span className={`text-sm ${label === UNKNOWN_ISSUE ? mutedClass : ''}`}>{label}</span>
+                <span className={`text-xl line-clamp-2 grow text-left ${task.issueTitle ? '' : mutedClass}`}>{task.issueTitle || NO_ISSUE_TITLE}</span>
                 <Row gap="2" className={`border-t pt-2 text-sm ${running ? 'border-on-accent' : 'border-default'}`}>
                     <Icon src="/icons/robot.svg" size="s" />
                     <span>{task.agentType}</span>

@@ -27,7 +27,7 @@ export function TaskGrid({ state, now, onRetry }: { state: TodaysTasksState, now
 
     if (state.tasks.length === 0) return <p className="text-base text-secondary">No tasks today</p>
 
-    return <div className={GRID}>{state.tasks.map(task => <TaskTile key={task.id} task={task} now={now} />)}</div>
+    return <div className={GRID}>{state.tasks.map(task => <TaskTile key={task.taskId} task={task} now={now} />)}</div>
 }
 
 /** The note under the Today heading when the last poll failed. */

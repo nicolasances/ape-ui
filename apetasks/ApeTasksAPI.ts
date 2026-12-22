@@ -1,25 +1,42 @@
+import { TotoAPI } from 'toto-react'
+import { endpoint } from '../config/endpoints'
 import { ApeTask } from './ApeTask'
-import { buildMockTasks } from '../mocks/mockTasks'
 
-/** Reads the tasks created in a range of time. Shaped after the target endpoint G1: GET /tasks?from=<ISO instant>&to=<ISO instant>. */
+/** Reads the tasks created in a range of time. Shaped after ape-tasks: GET /tasks?from=<ISO instant>&to=<ISO instant>. */
 export type TasksSource = (from: string, to: string) => Promise<ApeTask[]>
+
+/** The part of toto-react's TotoAPI this client uses. */
+export interface TasksHttpClient {
+    fetch(api: string, path: string, options: RequestInit): Promise<Response>
+}
+
+/** Thrown when ape-tasks does not answer the list of tasks. */
+export class ApeTasksAPIError extends Error {
+
+    constructor(message: string) {
+
+        super(message)
+    }
+}
+
+/** The answer of GET /tasks. Only what is read is declared: unknown fields are ignored. */
+interface TasksResponse {
+    tasks?: ApeTask[]       // The tasks, most recent first.
+}
 
 /**
  * The client of ape-tasks.
- *
- * For now it reads a fixed dataset from `mocks/`, because the endpoints it needs do not exist yet (G1–G3 of F01).
- * To call the real backend, replace the default source with a call on toto-react's `TotoAPI` (`new TotoAPI(endpoint)`, API name `apeTasks`): nothing outside this class changes.
  */
 export class ApeTasksAPI {
 
     private readonly source: TasksSource
 
     /**
-     * @param {TasksSource} source - Test seam only. Defaults to the mock dataset.
+     * @param {TasksSource} source - Test seam only. Defaults to GET /tasks on ape-tasks, through toto-react's TotoAPI.
      */
     constructor(source?: TasksSource) {
 
-        this.source = source ?? (async () => buildMockTasks(new Date()))
+        this.source = source ?? httpTasksSource(new TotoAPI(endpoint))
     }
 
     /**
@@ -43,6 +60,47 @@ export class ApeTasksAPI {
             .filter(task => isCreatedBetween(task, startOfToday, startOfTomorrow))
             .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
     }
+}
+
+/**
+ * The source that calls ape-tasks: GET /tasks?from&to, reading `tasks` from the answer.
+ *
+ * @param {TasksHttpClient} http - The HTTP client, which adds the token of the signed-in user.
+ *
+ * @returns {TasksSource} The source.
+ *
+ * @throws {ApeTasksAPIError} (from the source) When ape-tasks answers with an error status, or without a list of tasks.
+ */
+export function httpTasksSource(http: TasksHttpClient): TasksSource {
+
+    return async (from, to) => {
+
+        const query = new URLSearchParams({ from, to })
+
+        const response = await http.fetch('apeTasks', `/tasks?${query}`, { method: 'GET', headers: { Accept: 'application/json' } })
+
+        if (!response.ok) throw new ApeTasksAPIError(`ape-tasks could not list the tasks (${response.status})`)
+
+        const body = await response.json() as TasksResponse
+
+        if (!Array.isArray(body.tasks)) throw new ApeTasksAPIError('ape-tasks answered without a list of tasks')
+
+        return body.tasks.map(toApeTask)
+    }
+}
+
+/**
+ * Keeps only the fields the dashboard uses.
+ *
+ * @param {ApeTask} sent - A task as sent by ape-tasks.
+ *
+ * @returns {ApeTask} The task, without the unknown fields.
+ */
+function toApeTask(sent: ApeTask): ApeTask {
+
+    const { taskId, status, agentType, repoURL, issueURL, issueNumber, issueTitle, createdAt, startedAt, endedAt } = sent
+
+    return { taskId, status, agentType, repoURL, issueURL, issueNumber, issueTitle, createdAt, startedAt, endedAt }
 }
 
 /**

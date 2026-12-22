@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
-import { ApeTasksAPI } from '../../apetasks/ApeTasksAPI'
+import { ApeTasksAPI, httpTasksSource, TasksHttpClient } from '../../apetasks/ApeTasksAPI'
 import { ApeTask } from '../../apetasks/ApeTask'
 
 /** A task created at the given time, with the other fields filled in. */
 function taskCreatedAt(id: string, createdAt: Date): ApeTask {
 
-    return { id, status: 'STARTED', agentType: 'coder', repoURL: 'https://github.com/acme/shop.git', issueURL: 'https://github.com/acme/shop/issues/1', issueNumber: 1, issueTitle: 'A title', createdAt: createdAt.toISOString() }
+    return { taskId: id, status: 'STARTED', agentType: 'coder', repoURL: 'https://github.com/acme/shop.git', issueURL: 'https://github.com/acme/shop/issues/1', issueNumber: 1, issueTitle: 'A title', createdAt: createdAt.toISOString() }
 }
 
 describe('ApeTasksAPI.getTodaysTasks', () => {
@@ -19,7 +19,7 @@ describe('ApeTasksAPI.getTodaysTasks', () => {
 
         const tasks = await api.getTodaysTasks(now)
 
-        assert.deepEqual(tasks.map(task => task.id), ['new'])
+        assert.deepEqual(tasks.map(task => task.taskId), ['new'])
     })
 
     it('keeps a task created at local midnight and drops one created at the next midnight', async () => {
@@ -28,7 +28,7 @@ describe('ApeTasksAPI.getTodaysTasks', () => {
 
         const tasks = await api.getTodaysTasks(now)
 
-        assert.deepEqual(tasks.map(task => task.id), ['midnight'])
+        assert.deepEqual(tasks.map(task => task.taskId), ['midnight'])
     })
 
     it('sorts the tasks by creation time, most recent first', async () => {
@@ -37,7 +37,7 @@ describe('ApeTasksAPI.getTodaysTasks', () => {
 
         const tasks = await api.getTodaysTasks(now)
 
-        assert.deepEqual(tasks.map(task => task.id), ['c', 'b', 'a'])
+        assert.deepEqual(tasks.map(task => task.taskId), ['c', 'b', 'a'])
     })
 
     it('asks the source for the range of the local day', async () => {
@@ -63,5 +63,80 @@ describe('ApeTasksAPI.getTodaysTasks', () => {
         const api = new ApeTasksAPI(async () => { throw new Error('down') })
 
         await assert.rejects(api.getTodaysTasks(now), /down/)
+    })
+})
+
+/** An HTTP client that answers the given body and status, and records the call. */
+function clientAnswering(body: unknown, status = 200): TasksHttpClient & { calls: { api: string, path: string, options: RequestInit }[] } {
+
+    const calls: { api: string, path: string, options: RequestInit }[] = []
+
+    return { calls, fetch: async (api, path, options) => { calls.push({ api, path, options }); return new Response(JSON.stringify(body), { status }) } }
+}
+
+describe('httpTasksSource', () => {
+
+    const from = new Date(2026, 11, 21, 0, 0).toISOString()
+    const to = new Date(2026, 11, 22, 0, 0).toISOString()
+
+    it('calls GET /tasks on apeTasks with the range as from and to', async () => {
+
+        const http = clientAnswering({ tasks: [] })
+
+        await httpTasksSource(http)(from, to)
+
+        assert.equal(http.calls.length, 1)
+        assert.equal(http.calls[0].api, 'apeTasks')
+        assert.equal(http.calls[0].options.method, 'GET')
+
+        const url = new URL(http.calls[0].path, 'http://x')
+
+        assert.equal(url.pathname, '/tasks')
+        assert.equal(url.searchParams.get('from'), from)
+        assert.equal(url.searchParams.get('to'), to)
+    })
+
+    it('reads the tasks of the answer', async () => {
+
+        const sent = { taskId: 'a', status: 'COMPLETED', agentType: 'agent-coder', repoURL: 'https://github.com/acme/shop.git', issueURL: 'https://github.com/acme/shop/issues/3', issueNumber: 3, issueTitle: 'T', createdAt: from, startedAt: from, endedAt: to }
+
+        const tasks = await httpTasksSource(clientAnswering({ tasks: [sent] }))(from, to)
+
+        assert.deepEqual(tasks, [sent])
+    })
+
+    it('ignores the fields it does not know', async () => {
+
+        const tasks = await httpTasksSource(clientAnswering({ tasks: [{ taskId: 'a', status: 'STARTED', agentType: 'agent-coder', createdAt: from, taskType: 'coding', extra: 1 }], page: 1 }))(from, to)
+
+        assert.equal('taskType' in tasks[0], false)
+        assert.equal('extra' in tasks[0], false)
+    })
+
+    it('accepts tasks without repo, issue or title', async () => {
+
+        const tasks = await httpTasksSource(clientAnswering({ tasks: [{ taskId: 'old', status: 'COMPLETED', agentType: 'agent-coder', createdAt: from }] }))(from, to)
+
+        assert.equal(tasks[0].taskId, 'old')
+        assert.equal(tasks[0].repoURL, undefined)
+        assert.equal(tasks[0].issueNumber, undefined)
+    })
+
+    it('fails on an error status', async () => {
+
+        await assert.rejects(httpTasksSource(clientAnswering({ message: 'bad' }, 400))(from, to), /400/)
+        await assert.rejects(httpTasksSource(clientAnswering({}, 500))(from, to), /500/)
+    })
+
+    it('fails on an answer without a list of tasks', async () => {
+
+        await assert.rejects(httpTasksSource(clientAnswering({}))(from, to), /list of tasks/)
+    })
+
+    it('lets a network failure reach the caller', async () => {
+
+        const http: TasksHttpClient = { fetch: async () => { throw new Error('offline') } }
+
+        await assert.rejects(httpTasksSource(http)(from, to), /offline/)
     })
 })
