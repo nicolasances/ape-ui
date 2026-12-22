@@ -2,13 +2,14 @@
 
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
-import { Button, Icon, Row, SideMenu } from 'toto-design'
+import { Button, Icon, Row, SideMenu, SideMenuFooter, SideMenuSpacer } from 'toto-design'
 import { APP_NAME } from '../../config/app'
 import { pageTitle } from '../../nav/appNav'
 import { AppMenuItems } from './AppMenuItems'
+import { UserButton } from './UserButton'
 
 /**
- * The header on phones: the title of the page, and a menu button that opens the same items as the sidebar in an overlay.
+ * The header on phones: the title of the page, and a menu button that opens the same items and user button as the sidebar in an overlay.
  */
 export function AppHeader() {
 
@@ -23,6 +24,10 @@ export function AppHeader() {
             </Row>
             <SideMenu label="Main" variant="overlay" open={menuOpen} onClose={() => setMenuOpen(false)}>
                 <AppMenuItems />
+                <SideMenuSpacer />
+                <SideMenuFooter>
+                    <UserButton />
+                </SideMenuFooter>
             </SideMenu>
         </div>
     )
