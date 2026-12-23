@@ -127,6 +127,18 @@ describe('IssuesPanel', () => {
         assert.match(render(state, noop), /aria-label="Clear the selected repository"/)
     })
 
+    it('says "Repository not found" under the heading, with no count and no Retry, and keeps the clear control', () => {
+
+        const html = render({ phase: 'not-found' }, noop)
+
+        assert.match(html, /<h2[^>]*>Latest issues/)
+        assert.match(html, /Repository not found/)
+        assert.doesNotMatch(html, /Retry/)
+        assert.doesNotMatch(html, /Couldn't load the issues/)
+        assert.doesNotMatch(html, /issues?<\/p>/)
+        assert.match(html, /aria-label="Clear the selected repository"/)
+    })
+
     it('shows two placeholder cards and no count while loading', () => {
 
         const html = render({ phase: 'loading' })

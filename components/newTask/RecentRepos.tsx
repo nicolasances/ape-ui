@@ -27,7 +27,7 @@ function Content({ state, selectedName, onSelect, onRetry }: { state: LoadState<
         </Row>
     )
 
-    if (state.phase === 'error') return (
+    if (state.phase === 'error' || state.phase === 'not-found') return (
         <Row gap="3" wrap>
             <p className="text-base text-primary">Couldn't load the recent repositories.</p>
             <Button label="Retry" size="s" onClick={onRetry} />

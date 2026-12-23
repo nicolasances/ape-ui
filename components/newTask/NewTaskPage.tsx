@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { Button, Icon, Stack } from 'toto-design'
-import { GitHubAPI } from '../../github/GitHubAPI'
+import { GitHubAPI, RepoNotFoundError } from '../../github/GitHubAPI'
 import { GitHubIssue } from '../../github/GitHubIssue'
 import { GitHubRepo } from '../../github/GitHubRepo'
 import { useLoaded } from '../../github/useLoaded'
@@ -25,7 +25,7 @@ export function NewTaskPage() {
     const [pickedIssue, setPickedIssue] = useState<GitHubIssue>()
     const recentRepos = useLoaded(() => api.getRecentRepos(), 'recent-repos')
     const searchRef = useRef<HTMLInputElement>(null)
-    const issues = useLoaded(() => repoName ? api.getIssuesOfRepo(repoName) : api.getLatestIssues(), `issues:${repoName ?? ''}`)
+    const issues = useLoaded(() => repoName ? api.getIssuesOfRepo(repoName) : api.getLatestIssues(), `issues:${repoName ?? ''}`, error => error instanceof RepoNotFoundError)
 
     useSearchShortcut(searchRef, pickedIssue !== undefined)
 
