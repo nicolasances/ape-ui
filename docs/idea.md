@@ -24,7 +24,7 @@ The dashboard reads its data from ape-tasks (`GET /tasks`, G1–G3 done).
 | D6 | ~~The "New task" button is shown but does nothing for now.~~ Superseded by §6: "New task" opens the New coding task page. |
 | D7 | Rows look clickable (hover and press feedback) but do nothing for now. |
 | D8 | Data comes through one `ape-tasks` API client. ~~The client reads a mock for now.~~ **Replaced:** it calls `GET /tasks` (issue #11). |
-| D9 | ~~The mock is a fixed dataset in one file under `mocks/`.~~ **Replaced:** the tasks mock is deleted. `mocks/mockGitHub.ts` stays for F02. |
+| D9 | ~~The mock is a fixed dataset in one file under `mocks/`.~~ **Replaced:** both mocks are deleted. |
 | D10 | The ape-tasks endpoint variable (`NEXT_PUBLIC_APE_TASKS_API_ENDPOINT`) is added now to the endpoint config and to `.env.example`. |
 | D11 | Count wording: "1 agent running", "3 agents running", "No agents running". Panel title "Today" with the date as secondary text. |
 | D12 | States: placeholders on the first load only; "No tasks today" when empty; an error with "Retry" if the first load fails; if a later poll fails, the last data stays with a "Couldn't refresh, last updated HH:mm" note, and polling goes on. |
@@ -67,18 +67,18 @@ Clicking an issue opens a **confirmation overlay** on a dark backdrop over the w
 
 | # | Decision |
 |---|---|
-| N1 | GitHub data comes from a **backend proxy** that holds the GitHub token, never from the browser with a token: a token in a `NEXT_PUBLIC_*` variable ends up in the JS bundle. The proxy endpoints do not exist yet (§7): the UI codes against the target endpoints through an API client that reads a **mock** for now, like the dashboard (D8, D9). |
+| N1 | GitHub data comes from a **backend proxy** (ape-tasks `/github/...`) that holds the GitHub token, never from the browser with a token: a token in a `NEXT_PUBLIC_*` variable ends up in the JS bundle. The UI calls it through the GitHub API client (issue #14). Only public repos are available. |
 | N2 | "Most used repos" means **most recently pushed**: GitHub has no "most used" sort. 6 repos. |
 | N3 | Repo search covers **only the user's repos** (`nicolasances`), by name. |
 | N4 | Issue lists show **open issues only**, newest first, never pull requests. "Latest issues" merges the issues in the user's repos and those created by the user, without duplicates, and keeps the 10 newest. |
 | N5 | Starting the task calls the **real** `POST /tasks` of ape-tasks (`type: "coding"`, `repoURL`, `issueURL`, `baseBranch`). It exists today. |
 | N6 | The overlay has an **optional base branch** field, filled in with the repo's default branch. Empty means no `baseBranch` is sent (agent-coder then uses `main`). |
-| N7 | After the task starts, the app **returns to the dashboard** with a short "Task started" message. The dashboard is still mocked, so the new task does not show in its list until G1 exists. |
+| N7 | After the task starts, the app **returns to the dashboard** with a short "Task started" message.  |
 | N8 | The page is designed from this description, without a wireframe. Its layout is to be checked on screen once built. |
 
-## 7. Backend gaps (GitHub proxy)
+## 7. Backend gaps (GitHub proxy): GH1–GH4 done
 
-Feasibility: the GitHub REST API (version `2026-03-10`) covers every need below. It is the token, not the API, that requires a backend. The proxy's owner (ape-tasks or a new service) is still open.
+Feasibility: the GitHub REST API (version `2026-03-10`) covers every need below. It is the token, not the API, that requires a backend. **Done:** GH1–GH4 are built in ape-tasks ([PR #22](https://github.com/nicolasances/ape-tasks/pull/22)) and used by the UI (issue #14).
 
 | # | Gap | GitHub REST behind it | Why the UI needs it |
 |---|---|---|---|
