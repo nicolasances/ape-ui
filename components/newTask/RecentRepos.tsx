@@ -1,4 +1,4 @@
-import { Button, Icon, Row, Skeleton, Stack } from 'toto-design'
+import { Button, Icon, Row, SelectButton, Skeleton, Stack } from 'toto-design'
 import { LoadState } from '../../github/useLoaded'
 import { GitHubRepo } from '../../github/GitHubRepo'
 
@@ -38,7 +38,7 @@ function Content({ state, selectedName, onSelect, onRetry }: { state: LoadState<
 
     return (
         <Row gap="2" wrap>
-            {state.data.map(repo => <Button key={repo.name} label={repo.name} icon={<Icon src="/icons/repo.svg" />} size="s" variant={repo.name === selectedName ? 'filled' : 'primary'} aria-pressed={repo.name === selectedName} onClick={() => onSelect(repo)} />)}
+            {state.data.map(repo => <SelectButton key={repo.name} label={repo.name} icon={<Icon src="/icons/repo.svg" />} selected={repo.name === selectedName} aria-pressed={repo.name === selectedName} onClick={() => onSelect(repo)} />)}
         </Row>
     )
 }
