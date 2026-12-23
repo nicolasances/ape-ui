@@ -31,8 +31,8 @@ export function ConfirmTaskDialog({ issue, onCancel, onConfirm }: { issue: GitHu
                         <a href={issue.webURL} target="_blank" rel="noopener noreferrer" aria-label={`Issue #${issue.number} on GitHub`} className="shrink-0"><Icon src="/icons/open-in-new.svg" size="s" /></a>
                     </Row>
                 </Stack>
-                <TextInput className='text-accent' label="Base branch" value={baseBranch} autoComplete="off" onChange={event => setBaseBranch(event.target.value)} onKeyDown={confirmOnEnter} />
-                <Row gap="3" justify="end">
+                <TextInput tone="on-dark"label="Base branch" value={baseBranch} autoComplete="off" onChange={event => setBaseBranch(event.target.value)} onKeyDown={confirmOnEnter} />
+                <Row gap="3" justify="end" className='pt-4'>
                     <Button label="Cancel" variant="primary" onClick={onCancel} />
                     <Button label="Start coding task" variant="filled" onClick={onConfirm} />
                 </Row>
