@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ConfirmTaskDialog } from '../../../components/newTask/ConfirmTaskDialog'
 import { nextFocusIndex } from '../../../components/newTask/focusTrap'
-import { GitHubAPI } from '../../../github/GitHubAPI'
+import { fixtureGitHubAPI } from '../../fixtures/fakeGitHub'
 
 const noop = () => {}
 
@@ -10,7 +10,7 @@ describe('ConfirmTaskDialog', () => {
 
     it('shows the repo, "#number title", a link to the issue and the default branch of the repo', async () => {
 
-        const [issue] = await new GitHubAPI().getIssuesOfRepo('toto-ui')
+        const [issue] = await fixtureGitHubAPI().getIssuesOfRepo('toto-ui')
 
         const html = renderToStaticMarkup(<ConfirmTaskDialog issue={issue} onCancel={noop} onConfirm={noop} />)
 
@@ -24,7 +24,7 @@ describe('ConfirmTaskDialog', () => {
 
     it('has Cancel and "Start coding task", with the start button last so focus can start on it', async () => {
 
-        const [issue] = await new GitHubAPI().getIssuesOfRepo('ape-ui')
+        const [issue] = await fixtureGitHubAPI().getIssuesOfRepo('ape-ui')
 
         const html = renderToStaticMarkup(<ConfirmTaskDialog issue={issue} onCancel={noop} onConfirm={noop} />)
 

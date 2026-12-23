@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { groupIssuesByRepo, issueCount } from '../../../components/newTask/groupIssues'
-import { GitHubAPI } from '../../../github/GitHubAPI'
+import { fixtureGitHubAPI } from '../../fixtures/fakeGitHub'
 import { GitHubIssue } from '../../../github/GitHubIssue'
 
 describe('groupIssuesByRepo', () => {
 
     it('makes one group per repo, newest issue first inside it', async () => {
 
-        const issues = await new GitHubAPI().getLatestIssues()
+        const issues = await fixtureGitHubAPI().getLatestIssues()
 
         const groups = groupIssuesByRepo(issues)
 
@@ -22,7 +22,7 @@ describe('groupIssuesByRepo', () => {
 
     it('orders the groups by their newest issue', async () => {
 
-        const groups = groupIssuesByRepo(await new GitHubAPI().getLatestIssues())
+        const groups = groupIssuesByRepo(await fixtureGitHubAPI().getLatestIssues())
 
         const newestDates = groups.map(group => Date.parse(group.issues[0].createdAt))
 
@@ -31,7 +31,7 @@ describe('groupIssuesByRepo', () => {
 
     it('never adds or drops an issue, and does not change the list it receives', async () => {
 
-        const issues = await new GitHubAPI().getLatestIssues()
+        const issues = await fixtureGitHubAPI().getLatestIssues()
         const before = issues.map(issue => issue.webURL)
 
         const grouped = groupIssuesByRepo(issues).flatMap(group => group.issues.map(issue => issue.webURL))
@@ -42,7 +42,7 @@ describe('groupIssuesByRepo', () => {
 
     it('makes a single group for the issues of one repo', async () => {
 
-        const issues = await new GitHubAPI().getIssuesOfRepo('ape-ui')
+        const issues = await fixtureGitHubAPI().getIssuesOfRepo('ape-ui')
 
         assert.equal(groupIssuesByRepo(issues).length, 1)
     })

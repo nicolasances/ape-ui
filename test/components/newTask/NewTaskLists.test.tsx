@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { IssuesPanel } from '../../../components/newTask/IssuesPanel'
 import { PageHeader } from '../../../components/newTask/NewTaskPage'
 import { RecentRepos } from '../../../components/newTask/RecentRepos'
-import { GitHubAPI } from '../../../github/GitHubAPI'
+import { fixtureGitHubAPI } from '../../fixtures/fakeGitHub'
 
 const noop = () => {}
 
@@ -31,7 +31,7 @@ describe('RecentRepos', () => {
 
     it('shows a chip per repo and marks the selected one as pressed', async () => {
 
-        const repos = await new GitHubAPI().getRecentRepos()
+        const repos = await fixtureGitHubAPI().getRecentRepos()
 
         const html = renderToStaticMarkup(<RecentRepos state={{ phase: 'ready', data: repos }} selectedName="ape-tasks" onSelect={noop} onRetry={noop} />)
 
@@ -42,7 +42,7 @@ describe('RecentRepos', () => {
 
     it('shows a repo icon on every chip', async () => {
 
-        const repos = await new GitHubAPI().getRecentRepos()
+        const repos = await fixtureGitHubAPI().getRecentRepos()
 
         const html = renderToStaticMarkup(<RecentRepos state={{ phase: 'ready', data: repos }} onSelect={noop} onRetry={noop} />)
 
@@ -81,7 +81,7 @@ describe('IssuesPanel', () => {
 
     it('shows the heading, the count, and one card per repo with its issues', async () => {
 
-        const issues = await new GitHubAPI().getLatestIssues()
+        const issues = await fixtureGitHubAPI().getLatestIssues()
 
         const html = render({ phase: 'ready', data: issues })
 
@@ -96,7 +96,7 @@ describe('IssuesPanel', () => {
 
     it('says "1 issue" in the heading and in the card header for a single issue', async () => {
 
-        const [issue] = await new GitHubAPI().getLatestIssues()
+        const [issue] = await fixtureGitHubAPI().getLatestIssues()
 
         const html = render({ phase: 'ready', data: [issue] })
 
@@ -106,7 +106,7 @@ describe('IssuesPanel', () => {
 
     it('links each card to its repo on GitHub, labelled', async () => {
 
-        const html = render({ phase: 'ready', data: await new GitHubAPI().getIssuesOfRepo('ape-tasks') })
+        const html = render({ phase: 'ready', data: await fixtureGitHubAPI().getIssuesOfRepo('ape-tasks') })
 
         assert.match(html, /href="https:\/\/github.com\/nicolasances\/ape-tasks"/)
         assert.match(html, /aria-label="ape-tasks on GitHub"/)
@@ -114,14 +114,14 @@ describe('IssuesPanel', () => {
 
     it('cuts a long title at two lines', async () => {
 
-        const issues = await new GitHubAPI().getIssuesOfRepo('ape-ui')
+        const issues = await fixtureGitHubAPI().getIssuesOfRepo('ape-ui')
 
         assert.match(render({ phase: 'ready', data: issues }), /line-clamp-2/)
     })
 
     it('has no clear control without a selected repo, and has a labelled one with it', async () => {
 
-        const state = { phase: 'ready' as const, data: await new GitHubAPI().getIssuesOfRepo('ape-ui') }
+        const state = { phase: 'ready' as const, data: await fixtureGitHubAPI().getIssuesOfRepo('ape-ui') }
 
         assert.doesNotMatch(render(state), /Clear the selected repository/)
         assert.match(render(state, noop), /aria-label="Clear the selected repository"/)
