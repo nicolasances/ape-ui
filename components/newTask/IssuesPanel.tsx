@@ -14,10 +14,15 @@ export function IssuesPanel({ heading, emptyText, state, now, onPick, onRetry, o
 
     return (
         <Stack gap="3">
-            <Row gap="3" justify="between" align="center" className='px-3'>
+            <Row gap="3" justify="between" align="center" className='pr-3'>
                 <Row gap="2" align="center" >
-                    <h2 className="text-xl text-primary">{heading}</h2>
-                    {onClear && <Button variant="ghost" size="s" icon={<Icon src="/icons/close.svg" />} aria-label="Clear the selected repository" onClick={onClear} />}
+                    {!onClear && <h2 className="text-xl text-primary">{heading}</h2>}
+                    {onClear && 
+                        <div className="flex cursor-pointer items-center text-base text-accent bg-surface-accent px-4 py-1 rounded-full" onClick={onClear}>
+                            <div className="">{heading}</div>
+                            <Icon src="/icons/close.svg" size='s' className='ml-4' />
+                        </div>
+                    }
                 </Row>
                 {count && <p className="text-sm text-secondary">{count}</p>}
             </Row>
