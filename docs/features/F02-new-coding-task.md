@@ -1,6 +1,6 @@
 # F02 New Coding Task
 
-> **Implementation status (v0.2.0, layout updated in v0.2.1):** the screen, the search, the issues panel and the confirmation overlay are built on the real GitHub client (`github/GitHubAPI.ts`), which reads repos and issues from ape-tasks `/github/...` (issue #14). **Starting the task is wired** (issue #16): confirming calls ape-tasks `POST /tasks` (`ApeTasksAPI.startCodingTask`), with a loading and a failed state on the overlay, and the dashboard shows "Task started" (F01). Nothing is left open in TD4, §3, §4, SC6 and SC7 except the manual check with a real agent. The autocomplete announces its active suggestion in a live region instead of `aria-activedescendant`, because toto-design's `ListItem` takes no `id`.
+> **Implementation status (v0.2.0, layout updated in v0.2.1, start-task wired in v0.2.4):** the screen, the search, the issues panel and the confirmation overlay are built on the real GitHub client (`github/GitHubAPI.ts`), which reads repos and issues from ape-tasks `/github/...` (issue #14). **Starting the task is wired** (issue #16): confirming calls ape-tasks `POST /tasks` (`ApeTasksAPI.startCodingTask`), with a loading and a failed state on the overlay, and the dashboard shows "Task started" (F01). Nothing is left open in TD4, §3, §4, SC6 and SC7 except the manual check with a real agent. The autocomplete announces its active suggestion in a live region instead of `aria-activedescendant`, because toto-design's `ListItem` takes no `id`.
 
 ## 1. Purpose & Scope
 
