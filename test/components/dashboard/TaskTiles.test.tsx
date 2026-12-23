@@ -63,7 +63,7 @@ describe('TodaySection', () => {
         assert.match(html, /ape-ui #7/)
         assert.match(html, /Add the dashboard/)
         assert.match(html, />coder</)
-        assert.match(html, /· started 09:01/)
+        assert.match(html, /\| started 09:01/)
     })
 
     it('shows the fallbacks for a task without repo, issue or title', () => {

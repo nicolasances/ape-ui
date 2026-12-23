@@ -39,7 +39,7 @@ The GitHub environments the toto-terra file creates:
 | Secret | `GCP_PID` | The Google Cloud project ID. |
 | Secret | `SERVICE_ACCOUNT` | The email of the service account Cloud Run runs the app as. |
 | Variable | `AUTH_API_ENDPOINT` | The base URL of toto-ms-auth. |
-| Variable | `APE_TASKS_API_ENDPOINT` | The base URL of ape-tasks: the dashboard calls `GET <base>/tasks`, so it must include the `/apetasks` prefix if the gateway routes by it. |
+| Variable | `APE_TASKS_API_ENDPOINT` | The base URL of ape-tasks: the dashboard calls `GET <base>/tasks` and the New coding task page calls `GET <base>/github/...`, so it must include the `/apetasks` prefix if the gateway routes by it. |
 | Variable | `GOOGLE_CLIENT_ID` | The OAuth client ID. |
 | Variable | `GKE_PROJECT_ID`, `GKE_CLUSTER_NAME`, `GKE_CLUSTER_LOCATION` | The GKE cluster to deploy to. |
 | Variable | `GKE_NAMESPACE` | The environment's namespace: `dev` or `prod`. |

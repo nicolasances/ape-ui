@@ -6,7 +6,7 @@ import { groupIssuesByRepo, issueCount } from './groupIssues'
 
 /**
  * The issues, laid out by repo: a large heading with the issue count on the right (and, with a repo selected, a clear control), then one card per repo.
- * Has its own loading (placeholder cards, no count), empty (a message, no card, no count) and error (message and Retry) states.
+ * Has its own loading (placeholder cards, no count), empty (a message, no card, no count) and error (message and Retry) states, and a not-found state (a message, no count, no Retry).
  */
 export function IssuesPanel({ heading, emptyText, state, now, onPick, onRetry, onClear }: { heading: string, emptyText: string, state: LoadState<GitHubIssue[]>, now: Date, onPick: (issue: GitHubIssue) => void, onRetry: () => void, onClear?: () => void }) {
 
@@ -14,9 +14,9 @@ export function IssuesPanel({ heading, emptyText, state, now, onPick, onRetry, o
 
     return (
         <Stack gap="3">
-            <Row gap="3" justify="between" align="center">
-                <Row gap="2" align="center">
-                    <h2 className="text-2xl text-primary">{heading}</h2>
+            <Row gap="3" justify="between" align="center" className='px-3'>
+                <Row gap="2" align="center" >
+                    <h2 className="text-xl text-primary">{heading}</h2>
                     {onClear && <Button variant="ghost" size="s" icon={<Icon src="/icons/close.svg" />} aria-label="Clear the selected repository" onClick={onClear} />}
                 </Row>
                 {count && <p className="text-sm text-secondary">{count}</p>}
@@ -30,6 +30,8 @@ export function IssuesPanel({ heading, emptyText, state, now, onPick, onRetry, o
 function Content({ state, emptyText, now, onPick, onRetry }: { state: LoadState<GitHubIssue[]>, emptyText: string, now: Date, onPick: (issue: GitHubIssue) => void, onRetry: () => void }) {
 
     if (state.phase === 'loading') return <IssueGroupPlaceholders />
+
+    if (state.phase === 'not-found') return <p className="text-base text-secondary">Repository not found</p>
 
     if (state.phase === 'error') return (
         <Stack gap="3" align="start">

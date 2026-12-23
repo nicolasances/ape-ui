@@ -1,5 +1,5 @@
-import { GitHubIssue } from '../github/GitHubIssue'
-import { GitHubRepo } from '../github/GitHubRepo'
+import { GitHubIssue } from '../../github/GitHubIssue'
+import { GitHubRepo } from '../../github/GitHubRepo'
 
 const OWNER = 'nicolasances'
 const DAY = 24 * 60 * 60 * 1000
@@ -11,7 +11,7 @@ function repo(name: string, description: string | undefined, defaultBranch: stri
 }
 
 /**
- * The fixed dataset behind the GitHub client, until the proxy exists (GH1–GH4 of F02). Delete this folder to call the real proxy.
+ * The fixed dataset behind the GitHub client, in the tests. It stands in for ape-tasks.
  *
  * It has 8 repos (one with a default branch other than main, one without description) and issues spread over them: one repo with no open issues, one issue with a long title, and one pull request. The dates are computed from `now`.
  *

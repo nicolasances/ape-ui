@@ -1,4 +1,5 @@
-import { buildMockGitHub } from '../mocks/mockGitHub'
+import { TotoAPI } from 'toto-react'
+import { endpoint } from '../config/endpoints'
 import { GitHubIssue } from './GitHubIssue'
 import { GitHubRepo } from './GitHubRepo'
 
@@ -14,111 +15,151 @@ export const LATEST_ISSUES_LIMIT = 10
 /** How many issues of one repo are shown. */
 export const REPO_ISSUES_LIMIT = 50
 
-/** Where the client reads the user's repos and open issues from. The mock, until the proxy (GH1–GH4) exists. */
-export interface GitHubSource {
-    repos: () => Promise<GitHubRepo[]>              // All the user's repos, in no particular order.
-    openIssues: () => Promise<GitHubIssue[]>        // All the open issues in the user's repos, in no particular order.
+/** The GitHub user whose repos the app works with. Issues in repos of other owners are not shown. */
+export const OWN_GITHUB_OWNER = 'nicolasances'
+
+/** The part of toto-react's TotoAPI this client uses. */
+export interface GitHubHttpClient {
+    fetch(api: string, path: string, options: RequestInit): Promise<Response>
 }
 
+/** Thrown when ape-tasks does not answer a GitHub call as expected. */
+export class GitHubAPIError extends Error {
+
+    constructor(message: string) {
+
+        super(message)
+    }
+}
+
+/** Thrown when the repo asked for does not exist, or is private: ape-tasks answers 404. */
+export class RepoNotFoundError extends GitHubAPIError {
+
+    constructor(repoName: string) {
+
+        super(`The repository ${repoName} was not found`)
+    }
+}
+
+/** The answers of ape-tasks. Only what is read is declared: unknown fields are ignored. */
+interface ReposResponse { repos?: GitHubRepo[] }
+interface IssuesResponse { issues?: GitHubIssue[] }
+
 /**
- * The client of the GitHub proxy.
+ * The client of the GitHub proxy of ape-tasks (`/github/...`), through toto-react's TotoAPI, which adds the token of the signed-in user.
  *
- * For now it reads a fixed dataset from `mocks/`, because the proxy does not exist yet (GH1–GH4 of F02).
- * To call the real proxy, replace the default source with calls on toto-react's `TotoAPI` (`new TotoAPI(endpoint)`) and delete `mocks/mockGitHub.ts`: nothing outside this class changes.
- * The order and the limits are applied here, to whatever the source returns, so the rules hold even if the backend sends more.
+ * The order, the limits and the pull request filter are applied here too, to whatever ape-tasks returns, so the rules hold even if the backend sends more.
  */
 export class GitHubAPI {
 
-    private readonly source: GitHubSource
+    private readonly http: GitHubHttpClient
 
     /**
-     * @param {GitHubSource} source - Test seam only. Defaults to the mock dataset.
+     * @param {GitHubHttpClient} http - Test seam only. Defaults to toto-react's TotoAPI on the endpoint of the app.
      */
-    constructor(source?: GitHubSource) {
+    constructor(http?: GitHubHttpClient) {
 
-        this.source = source ?? mockSource()
+        this.http = http ?? new TotoAPI(endpoint)
     }
 
     /**
-     * GH1: the repos most recently pushed to.
+     * GET /github/repos?limit=6: the repos most recently pushed to.
      *
      * @returns {Promise<GitHubRepo[]>} At most 6 repos, most recently pushed first.
+     *
+     * @throws {GitHubAPIError} When ape-tasks answers with an error status, or without a list of repos.
      */
     async getRecentRepos(): Promise<GitHubRepo[]> {
 
-        const repos = await this.source.repos()
-
-        return repos.sort((a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt)).slice(0, RECENT_REPOS_LIMIT)
+        return mostRecentlyPushed(await this.readRepos(`/github/repos?limit=${RECENT_REPOS_LIMIT}`)).slice(0, RECENT_REPOS_LIMIT)
     }
 
     /**
-     * GH2: the user's repos whose name matches a text.
+     * GET /github/repos?name=<text>&limit=8: the repos whose name matches a text. Matching is the backend's job.
      *
-     * @param {string} text - What the user typed. Matched anywhere in the name, ignoring case and surrounding spaces.
+     * @param {string} text - What the user typed. Surrounding spaces are ignored. An empty text gives no repos, without a call: the backend refuses it.
      *
      * @returns {Promise<GitHubRepo[]>} At most 8 repos, most recently pushed first.
+     *
+     * @throws {GitHubAPIError} When ape-tasks answers with an error status, or without a list of repos.
      */
     async searchRepos(text: string): Promise<GitHubRepo[]> {
 
-        const wanted = text.trim().toLowerCase()
-        const repos = await this.source.repos()
+        const name = text.trim()
 
-        return repos.filter(repo => repo.name.toLowerCase().includes(wanted)).sort((a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt)).slice(0, SEARCH_RESULTS_LIMIT)
+        if (name === '') return []
+
+        return mostRecentlyPushed(await this.readRepos(`/github/repos?name=${encodeURIComponent(name)}&limit=${SEARCH_RESULTS_LIMIT}`)).slice(0, SEARCH_RESULTS_LIMIT)
     }
 
     /**
-     * GH3: the newest open issues in the user's repos.
+     * GET /github/issues?limit=10: the newest open issues the user created.
      *
-     * @returns {Promise<GitHubIssue[]>} At most 10 issues, newest first, without pull requests.
+     * @returns {Promise<GitHubIssue[]>} At most 10 issues in the user's own repos, newest first, without pull requests.
+     *
+     * @throws {GitHubAPIError} When ape-tasks answers with an error status, or without a list of issues.
      */
     async getLatestIssues(): Promise<GitHubIssue[]> {
 
-        const issues = await this.source.openIssues()
+        const issues = await this.readIssues(`/github/issues?limit=${LATEST_ISSUES_LIMIT}`)
 
-        return newestIssues(issues).slice(0, LATEST_ISSUES_LIMIT)
+        return newestIssues(issues.filter(issue => issue.repo.owner === OWN_GITHUB_OWNER)).slice(0, LATEST_ISSUES_LIMIT)
     }
 
     /**
-     * GH4: the open issues of one repo.
+     * GET /github/repos/{name}/issues?limit=50: the open issues of one repo.
      *
      * @param {string} repoName - The name of the repo, e.g. "ape-tasks".
      *
      * @returns {Promise<GitHubIssue[]>} At most 50 issues, newest first, without pull requests.
+     *
+     * @throws {RepoNotFoundError} When the repo does not exist or is private (404).
+     * @throws {GitHubAPIError} For any other error status, or an answer without a list of issues.
      */
     async getIssuesOfRepo(repoName: string): Promise<GitHubIssue[]> {
 
-        const issues = await this.source.openIssues()
+        const issues = await this.readIssues(`/github/repos/${encodeURIComponent(repoName)}/issues?limit=${REPO_ISSUES_LIMIT}`, repoName)
 
-        return newestIssues(issues.filter(issue => issue.repo.name === repoName)).slice(0, REPO_ISSUES_LIMIT)
+        return newestIssues(issues).slice(0, REPO_ISSUES_LIMIT)
     }
 
-    /**
-     * Finds one of the user's repos by its exact name, e.g. to restore the selection kept in the URL.
-     *
-     * @param {string} repoName - The name of the repo.
-     *
-     * @returns {Promise<GitHubRepo | undefined>} The repo, or undefined if the user has none with that name.
-     */
-    async getRepo(repoName: string): Promise<GitHubRepo | undefined> {
+    private async readRepos(path: string): Promise<GitHubRepo[]> {
 
-        const repos = await this.source.repos()
+        const body = await this.get<ReposResponse>(path)
 
-        return repos.find(repo => repo.name === repoName)
+        if (!Array.isArray(body.repos)) throw new GitHubAPIError('ape-tasks answered without a list of repos')
+
+        return body.repos
+    }
+
+    private async readIssues(path: string, repoName?: string): Promise<GitHubIssue[]> {
+
+        const body = await this.get<IssuesResponse>(path, repoName)
+
+        if (!Array.isArray(body.issues)) throw new GitHubAPIError('ape-tasks answered without a list of issues')
+
+        return body.issues
+    }
+
+    private async get<T>(path: string, repoName?: string): Promise<T> {
+
+        const response = await this.http.fetch('apeTasks', path, { method: 'GET', headers: { Accept: 'application/json' } })
+
+        if (response.status === 404 && repoName !== undefined) throw new RepoNotFoundError(repoName)
+        if (!response.ok) throw new GitHubAPIError(`ape-tasks could not answer ${path} (${response.status})`)
+
+        return await response.json() as T
     }
 }
 
-/**
- * @param {GitHubIssue[]} issues - Issues in any order.
- *
- * @returns {GitHubIssue[]} The issues that are not pull requests, newest first.
- */
+/** @returns {GitHubRepo[]} The repos, most recently pushed first. */
+function mostRecentlyPushed(repos: GitHubRepo[]): GitHubRepo[] {
+
+    return [...repos].sort((a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt))
+}
+
+/** @returns {GitHubIssue[]} The issues that are not pull requests, newest first. */
 function newestIssues(issues: GitHubIssue[]): GitHubIssue[] {
 
     return issues.filter(issue => !issue.isPullRequest).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
-}
-
-/** @returns {GitHubSource} A source that reads the mock dataset, built when it is read so its dates are relative to now. */
-function mockSource(): GitHubSource {
-
-    return { repos: async () => buildMockGitHub(new Date()).repos, openIssues: async () => buildMockGitHub(new Date()).issues }
 }

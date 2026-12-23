@@ -5,7 +5,7 @@ import { RepoSuggestions } from '../../../components/newTask/RepoSuggestions'
 import { isSearchShortcut, ShortcutKey } from '../../../components/newTask/searchShortcut'
 import { newTaskPath } from '../../../components/newTask/newTaskPath'
 import { suggestionKeyAction } from '../../../components/newTask/suggestionKeys'
-import { GitHubAPI } from '../../../github/GitHubAPI'
+import { fixtureGitHubAPI } from '../../fixtures/fakeGitHub'
 
 const noop = () => {}
 
@@ -63,7 +63,7 @@ describe('RepoSuggestions', () => {
 
     it('shows the name and the description of each suggestion, and marks the active one', async () => {
 
-        const results = await new GitHubAPI().searchRepos('toto-terra')
+        const results = await fixtureGitHubAPI().searchRepos('toto-terra')
 
         const html = render({ phase: 'ready', results }, 0)
 

@@ -1,6 +1,6 @@
 import { GitHubRepo } from './GitHubRepo'
 
-/** An open issue, as the target proxy endpoints GH3 and GH4 of F02 return it. */
+/** An open issue, as ape-tasks `GET /github/issues` and `/github/repos/{name}/issues` return it. */
 export interface GitHubIssue {
     number: number              // The number of the issue in its repository.
     title: string               // The title of the issue.

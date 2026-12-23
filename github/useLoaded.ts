@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 export type LoadState<T> =
     | { phase: 'loading' }                  // Waiting for the answer.
     | { phase: 'error' }                    // The load failed.
+    | { phase: 'not-found' }                // The load failed because what was asked for does not exist. Retrying will not help.
     | { phase: 'ready', data: T }           // The answer.
 
 /**
@@ -15,10 +16,11 @@ export type LoadState<T> =
  *
  * @param {() => Promise<T>} load - Does the load. It may use the values `key` is made of.
  * @param {string} key - What the load depends on. A new key starts a new load.
+ * @param {(error: unknown) => boolean} isNotFound - Tells whether a failure means "does not exist", which has its own state. Defaults to never.
  *
  * @returns {{ state: LoadState<T>, retry: () => void }} The state, and a function that loads again.
  */
-export function useLoaded<T>(load: () => Promise<T>, key: string): { state: LoadState<T>, retry: () => void } {
+export function useLoaded<T>(load: () => Promise<T>, key: string, isNotFound: (error: unknown) => boolean = () => false): { state: LoadState<T>, retry: () => void } {
 
     const [state, setState] = useState<LoadState<T>>({ phase: 'loading' })
     const [attempt, setAttempt] = useState(0)
@@ -34,7 +36,7 @@ export function useLoaded<T>(load: () => Promise<T>, key: string): { state: Load
 
         loadRef.current().then(
             data => { if (!stale) setState({ phase: 'ready', data }) },
-            () => { if (!stale) setState({ phase: 'error' }) },
+            error => { if (!stale) setState({ phase: isNotFound(error) ? 'not-found' : 'error' }) },
         )
 
         return () => { stale = true }
