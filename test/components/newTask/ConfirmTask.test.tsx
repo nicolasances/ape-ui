@@ -30,6 +30,37 @@ describe('ConfirmTaskDialog', () => {
 
         assert.ok(html.indexOf('Cancel') < html.indexOf('Start coding task'))
     })
+
+    it('shows the reason and "Try again" instead of "Start coding task" when starting failed', async () => {
+
+        const [issue] = await fixtureGitHubAPI().getIssuesOfRepo('ape-ui')
+
+        const html = renderToStaticMarkup(<ConfirmTaskDialog issue={issue} errorMessage="baseBranch must not be blank" onCancel={noop} onConfirm={noop} />)
+
+        assert.match(html, /role="alert"[^>]*>baseBranch must not be blank</)
+        assert.match(html, /Try again/)
+        assert.doesNotMatch(html, /Start coding task</)
+    })
+
+    it('disables Cancel and shows the loader on the start button while starting', async () => {
+
+        const [issue] = await fixtureGitHubAPI().getIssuesOfRepo('ape-ui')
+
+        const html = renderToStaticMarkup(<ConfirmTaskDialog issue={issue} starting onCancel={noop} onConfirm={noop} />)
+
+        assert.match(html, /<button[^>]*disabled[^>]*>(?:(?!<\/button>).)*Cancel/s)
+        assert.match(html, /aria-busy="true"/)
+    })
+
+    it('shows neither an error nor a loader before anything is confirmed', async () => {
+
+        const [issue] = await fixtureGitHubAPI().getIssuesOfRepo('ape-ui')
+
+        const html = renderToStaticMarkup(<ConfirmTaskDialog issue={issue} onCancel={noop} onConfirm={noop} />)
+
+        assert.doesNotMatch(html, /role="alert"/)
+        assert.doesNotMatch(html, /aria-busy="true"/)
+    })
 })
 
 describe('nextFocusIndex', () => {
