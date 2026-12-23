@@ -40,7 +40,7 @@ export function ConfirmTaskOverlay({ issue, onClose }: { issue: GitHubIssue, onC
     }
 
     return createPortal(
-        <div ref={backdropRef} role="dialog" aria-modal="true" aria-labelledby="confirm-task-title" className="fixed inset-0 z-overlay flex items-center justify-center bg-surface-overlay p-4" onKeyDown={onKeyDown} onClick={event => { if (event.target === event.currentTarget) onClose() }}>
+        <div ref={backdropRef} role="dialog" aria-modal="true" aria-labelledby="confirm-task-title" className="fixed inset-0 z-overlay flex items-center justify-center p-4" style={{backgroundColor: "rgba(0,0,0,0.82)"}} onKeyDown={onKeyDown} onClick={event => { if (event.target === event.currentTarget) onClose() }}>
             <div className="w-full max-w-md">
                 <ConfirmTaskDialog issue={issue} onCancel={onClose} onConfirm={onClose} />
             </div>
