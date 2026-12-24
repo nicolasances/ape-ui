@@ -19,12 +19,12 @@ export function ConfirmTaskStep({ issue, state, now, onConfirm, onCancel }: { is
 
     const [baseBranch, setBaseBranch] = useState(issue.repo.defaultBranch)
     const helperId = useId()
-    const buttonsRef = useRef<HTMLDivElement>(null)
+    const confirmRef = useRef<HTMLSpanElement>(null)
     const starting = state.phase === 'starting'
     const failed = state.phase === 'failed'
 
-    // Confirm is the first button of the row
-    useEffect(() => { buttonsRef.current?.querySelector<HTMLButtonElement>('button')?.focus() }, [])
+    // toto-design's Button takes no ref, so the confirm button is reached through a layout-neutral wrapper
+    useEffect(() => { confirmRef.current?.querySelector<HTMLButtonElement>('button')?.focus() }, [])
 
     useEffect(() => {
 
@@ -54,12 +54,12 @@ export function ConfirmTaskStep({ issue, state, now, onConfirm, onCancel }: { is
                 <p id={helperId} className="text-sm text-secondary">The repo's default branch. Type another one to override it.</p>
             </Stack>
             {failed && <p role="alert" className="text-base text-danger">{state.message}</p>}
-            <div ref={buttonsRef}>
-                <Row gap="3" justify="start">
+            <Row gap="3" justify="start">
+                <Button icon={<Icon src="/icons/close.svg" />} aria-label="Cancel" variant="primary" disabled={starting} onClick={onCancel} />
+                <span ref={confirmRef} className="contents">
                     <Button icon={<Icon src="/icons/check.svg" />} aria-label={failed ? 'Try again' : 'Start coding task'} variant="filled" loading={starting} onClick={() => onConfirm(baseBranch)} />
-                    <Button icon={<Icon src="/icons/close.svg" />} aria-label="Cancel" variant="primary" disabled={starting} onClick={onCancel} />
-                </Row>
-            </div>
+                </span>
+            </Row>
         </Stack>
     )
 }
