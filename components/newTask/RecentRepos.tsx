@@ -1,3 +1,4 @@
+import { ReactNode } from 'react'
 import { Button, Icon, Row, SelectButton, Skeleton, Stack } from 'toto-design'
 import { LoadState } from '../../github/useLoaded'
 import { GitHubRepo } from '../../github/GitHubRepo'
@@ -5,13 +6,18 @@ import { GitHubRepo } from '../../github/GitHubRepo'
 /** The number of placeholder chips while loading. */
 const PLACEHOLDER_COUNT = 6
 
-/** The repos most recently pushed to, as outlined chips with a repo icon. Clicking one selects it, and the selected one is marked. Has its own loading, empty and error states. */
-export function RecentRepos({ state, selectedName, onSelect, onRetry }: { state: LoadState<GitHubRepo[]>, selectedName?: string, onSelect: (repo: GitHubRepo) => void, onRetry: () => void }) {
+/** The repos most recently pushed to, as outlined chips with a repo icon. Clicking one selects it, and the selected one is marked. The `search` sits on the row of the chips, at the right on tablet and desktop (aligned with the first row, also when they wrap), and above them on phones. Has its own loading, empty and error states. */
+export function RecentRepos({ state, selectedName, onSelect, onRetry, search }: { state: LoadState<GitHubRepo[]>, selectedName?: string, onSelect: (repo: GitHubRepo) => void, onRetry: () => void, search: ReactNode }) {
 
     return (
         <Stack gap="2">
             <h2 className="text-sm text-secondary">Recent repositories</h2>
-            <Content state={state} selectedName={selectedName} onSelect={onSelect} onRetry={onRetry} />
+            <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                <div className="min-w-0 flex-1">
+                    <Content state={state} selectedName={selectedName} onSelect={onSelect} onRetry={onRetry} />
+                </div>
+                <div className="order-first w-full md:order-last md:w-1/4 md:shrink-0">{search}</div>
+            </div>
         </Stack>
     )
 }

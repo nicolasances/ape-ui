@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { RepoSearch } from '../../../components/newTask/RepoSearch'
 import { RepoSuggestions } from '../../../components/newTask/RepoSuggestions'
-import { isSearchShortcut, ShortcutKey } from '../../../components/newTask/searchShortcut'
 import { newTaskPath } from '../../../components/newTask/newTaskPath'
 import { suggestionKeyAction } from '../../../components/newTask/suggestionKeys'
 import { fixtureGitHubAPI } from '../../fixtures/fakeGitHub'
@@ -84,7 +83,7 @@ describe('RepoSearch', () => {
 
     it('is a combobox that announces the open list', () => {
 
-        const html = renderToStaticMarkup(<RepoSearch inputRef={{ current: null }} text="ape" state={{ phase: 'loading' }} onTextChange={noop} onSelect={noop} />)
+        const html = renderToStaticMarkup(<RepoSearch text="ape" state={{ phase: 'loading' }} onTextChange={noop} onSelect={noop} />)
 
         assert.match(html, /role="combobox"/)
         assert.match(html, /aria-expanded="true"/)
@@ -93,46 +92,16 @@ describe('RepoSearch', () => {
         assert.match(html, /placeholder="Search"/)
     })
 
-    it('has no visible label, and shows the "/" key hint', () => {
+    it('has no visible label', () => {
 
-        const html = renderToStaticMarkup(<RepoSearch inputRef={{ current: null }} text="" state={{ phase: 'idle' }} onTextChange={noop} onSelect={noop} />)
+        const html = renderToStaticMarkup(<RepoSearch text="" state={{ phase: 'idle' }} onTextChange={noop} onSelect={noop} />)
 
         assert.doesNotMatch(html, /<label/)
-        assert.match(html, /<kbd[^>]*>\/<\/kbd>/)
+        assert.match(html, /type="search"/)
     })
 
     it('is collapsed while idle', () => {
 
-        assert.match(renderToStaticMarkup(<RepoSearch inputRef={{ current: null }} text="" state={{ phase: 'idle' }} onTextChange={noop} onSelect={noop} />), /aria-expanded="false"/)
-    })
-})
-
-describe('isSearchShortcut', () => {
-
-    const press = (overrides: Partial<ShortcutKey> = {}): ShortcutKey => ({ key: '/', ctrlKey: false, metaKey: false, altKey: false, targetTag: 'BODY', targetEditable: false, ...overrides })
-
-    it('is "/" pressed on the page', () => {
-
-        assert.equal(isSearchShortcut(press(), false), true)
-    })
-
-    it('ignores other keys and "/" with Ctrl, Cmd or Alt', () => {
-
-        assert.equal(isSearchShortcut(press({ key: 'a' }), false), false)
-        assert.equal(isSearchShortcut(press({ ctrlKey: true }), false), false)
-        assert.equal(isSearchShortcut(press({ metaKey: true }), false), false)
-        assert.equal(isSearchShortcut(press({ altKey: true }), false), false)
-    })
-
-    it('is off while typing in a field', () => {
-
-        for (const targetTag of ['INPUT', 'TEXTAREA', 'SELECT']) assert.equal(isSearchShortcut(press({ targetTag }), false), false)
-
-        assert.equal(isSearchShortcut(press({ targetEditable: true }), false), false)
-    })
-
-    it('is off while the confirmation overlay is open', () => {
-
-        assert.equal(isSearchShortcut(press(), true), false)
+        assert.match(renderToStaticMarkup(<RepoSearch text="" state={{ phase: 'idle' }} onTextChange={noop} onSelect={noop} />), /aria-expanded="false"/)
     })
 })

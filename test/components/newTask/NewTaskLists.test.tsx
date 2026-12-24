@@ -33,7 +33,7 @@ describe('RecentRepos', () => {
 
         const repos = await fixtureGitHubAPI().getRecentRepos()
 
-        const html = renderToStaticMarkup(<RecentRepos state={{ phase: 'ready', data: repos }} selectedName="ape-tasks" onSelect={noop} onRetry={noop} />)
+        const html = renderToStaticMarkup(<RecentRepos state={{ phase: 'ready', data: repos }} selectedName="ape-tasks" onSelect={noop} onRetry={noop} search={null} />)
 
         assert.match(html, /ape-ui/)
         assert.equal(html.match(/aria-pressed="true"/g)?.length, 1)
@@ -44,7 +44,7 @@ describe('RecentRepos', () => {
 
         const repos = await fixtureGitHubAPI().getRecentRepos()
 
-        const html = renderToStaticMarkup(<RecentRepos state={{ phase: 'ready', data: repos }} onSelect={noop} onRetry={noop} />)
+        const html = renderToStaticMarkup(<RecentRepos state={{ phase: 'ready', data: repos }} onSelect={noop} onRetry={noop} search={null} />)
 
         const chips = html.split('<button').slice(1)
 
@@ -54,7 +54,7 @@ describe('RecentRepos', () => {
 
     it('shows busy placeholders while loading', () => {
 
-        const html = renderToStaticMarkup(<RecentRepos state={{ phase: 'loading' }} onSelect={noop} onRetry={noop} />)
+        const html = renderToStaticMarkup(<RecentRepos state={{ phase: 'loading' }} onSelect={noop} onRetry={noop} search={null} />)
 
         assert.match(html, /aria-busy="true"/)
         assert.equal(html.match(/class="tds-skeleton /g)?.length, 6)
@@ -62,7 +62,7 @@ describe('RecentRepos', () => {
 
     it('shows a short message and Retry when loading fails', () => {
 
-        const html = renderToStaticMarkup(<RecentRepos state={{ phase: 'error' }} onSelect={noop} onRetry={noop} />)
+        const html = renderToStaticMarkup(<RecentRepos state={{ phase: 'error' }} onSelect={noop} onRetry={noop} search={null} />)
 
         assert.match(html, /Couldn.*t load the recent repositories/)
         assert.match(html, /Retry/)
@@ -70,7 +70,7 @@ describe('RecentRepos', () => {
 
     it('says so when there are no repos', () => {
 
-        assert.match(renderToStaticMarkup(<RecentRepos state={{ phase: 'ready', data: [] }} onSelect={noop} onRetry={noop} />), /No repositories/)
+        assert.match(renderToStaticMarkup(<RecentRepos state={{ phase: 'ready', data: [] }} onSelect={noop} onRetry={noop} search={null} />), /No repositories/)
     })
 })
 
