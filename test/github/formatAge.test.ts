@@ -23,10 +23,14 @@ describe('formatAge', () => {
         assert.equal(formatAge(ago(23 * HOUR + 59 * MINUTE), now), '23 hours ago')
     })
 
-    it('counts days up to 29, then months, then years', () => {
+    it('counts days up to 6, then weeks up to 4, then months, then years', () => {
 
         assert.equal(formatAge(ago(3 * DAY), now), '3 days ago')
-        assert.equal(formatAge(ago(29 * DAY), now), '29 days ago')
+        assert.equal(formatAge(ago(6 * DAY), now), '6 days ago')
+        assert.equal(formatAge(ago(7 * DAY), now), '1 week ago')
+        assert.equal(formatAge(ago(13 * DAY), now), '1 week ago')
+        assert.equal(formatAge(ago(14 * DAY), now), '2 weeks ago')
+        assert.equal(formatAge(ago(29 * DAY), now), '4 weeks ago')
         assert.equal(formatAge(ago(30 * DAY), now), '1 month ago')
         assert.equal(formatAge(ago(364 * DAY), now), '12 months ago')
         assert.equal(formatAge(ago(365 * DAY), now), '1 year ago')
