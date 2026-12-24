@@ -2,9 +2,10 @@ import { Card, CardHeader, Icon, List, ListItem, Skeleton } from 'toto-design'
 import { GitHubIssue } from '../../github/GitHubIssue'
 import { formatAge } from '../../github/formatAge'
 import { IssueGroup, issueCount } from './groupIssues'
+import { formatIssueRef, issueRefOf } from './issueRef'
 
-/** One card per repo: the repo icon and name, "· N issues", a link to the repo on GitHub, and one clickable row per issue (`#number`, the title on 2 lines at most, the age). On phones the age moves under the title. */
-export function IssueGroupCard({ group, now, onPick }: { group: IssueGroup, now: Date, onPick: (issue: GitHubIssue) => void }) {
+/** One card per repo: the repo icon and name, "· N issues", a link to the repo on GitHub, and one row per issue, clickable when `onPick` is given (`#number`, the title on 2 lines at most, the age). On phones the age moves under the title. */
+export function IssueGroupCard({ group, now, onPick }: { group: IssueGroup, now: Date, onPick?: (issue: GitHubIssue) => void }) {
 
     const { repo, issues } = group
 
@@ -20,15 +21,15 @@ export function IssueGroupCard({ group, now, onPick }: { group: IssueGroup, now:
 }
 
 /** One issue row. The age is on the right from tablet up, and under the title on phones. ListItem's own title is one line only, so the issue title goes in its free content (2 lines at most), and the title prop stays empty. */
-function IssueRow({ issue, now, onPick }: { issue: GitHubIssue, now: Date, onPick: (issue: GitHubIssue) => void }) {
+function IssueRow({ issue, now, onPick }: { issue: GitHubIssue, now: Date, onPick?: (issue: GitHubIssue) => void }) {
 
     const age = formatAge(issue.createdAt, now)
 
     return (
-        <ListItem title="" onClick={() => onPick(issue)}
+        <ListItem title="" onClick={onPick && (() => onPick(issue))}
             leading={<span className="text-base text-secondary">#{issue.number}</span>}
             trailing={<span className="hidden text-sm text-secondary shrink-0 md:inline">{age}</span>}>
-            <p className="text-base text-primary line-clamp-2">{issue.title}</p>
+            <p data-issue-ref={formatIssueRef(issueRefOf(issue))} className="text-base text-primary line-clamp-2">{issue.title}</p>
             <p className="text-sm text-secondary md:hidden">{age}</p>
         </ListItem>
     )
