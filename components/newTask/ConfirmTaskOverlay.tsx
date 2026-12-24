@@ -1,22 +1,31 @@
 'use client'
 
-import { KeyboardEvent, useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
+import { KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { ApeTasksAPI } from '../../apetasks/ApeTasksAPI'
+import { markTaskStarted } from '../../dashboard/taskStartedNotice'
 import { GitHubIssue } from '../../github/GitHubIssue'
 import { ConfirmTaskDialog } from './ConfirmTaskDialog'
 import { FOCUSABLE, nextFocusIndex } from './focusTrap'
+import { StartTaskFlow, StartTaskState } from './StartTaskFlow'
 
 // toto-design candidate: toto-design has no dialog or modal (F02 TD6). This one is generic apart from its content, which is ConfirmTaskDialog.
 
 /**
  * The confirmation overlay: a backdrop over the whole screen (the menu included) with the dialog centered on it.
  *
- * - Escape, Cancel and a click on the backdrop call `onClose`. Confirming (button or Enter) calls `onClose` too: nothing else happens yet, the task is not started.
+ * - Escape, Cancel and a click on the backdrop call `onClose`, except while the task is being started: the request cannot be undone, so they do nothing until ape-tasks answers.
+ * - Confirming (button or Enter) starts the task through ape-tasks (see StartTaskFlow) and, once started, goes to the dashboard, which tells the user.
+ * - If starting fails the overlay stays open, with the reason and "Try again".
  * - Focus starts on "Start coding task", stays inside while the overlay is open, and goes back to what had it (the clicked issue) when it closes.
  */
 export function ConfirmTaskOverlay({ issue, onClose }: { issue: GitHubIssue, onClose: () => void }) {
 
+    const router = useRouter()
     const backdropRef = useRef<HTMLDivElement>(null)
+    const [state, setState] = useState<StartTaskState>({ phase: 'idle' })
+    const [flow] = useState(() => new StartTaskFlow(new ApeTasksAPI(), () => { markTaskStarted(); router.push('/') }, setState))
 
     useEffect(() => {
 
@@ -27,9 +36,11 @@ export function ConfirmTaskOverlay({ issue, onClose }: { issue: GitHubIssue, onC
         return () => before?.focus()
     }, [])
 
+    const close = () => { if (flow.canClose) onClose() }
+
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
 
-        if (event.key === 'Escape') return onClose()
+        if (event.key === 'Escape') return close()
         if (event.key !== 'Tab') return
 
         const focusables = focusablesIn(backdropRef.current)
@@ -40,9 +51,9 @@ export function ConfirmTaskOverlay({ issue, onClose }: { issue: GitHubIssue, onC
     }
 
     return createPortal(
-        <div ref={backdropRef} role="dialog" aria-modal="true" aria-labelledby="confirm-task-title" className="fixed inset-0 z-overlay flex items-center justify-center p-4" style={{backgroundColor: "rgba(0,0,0,0.82)"}} onKeyDown={onKeyDown} onClick={event => { if (event.target === event.currentTarget) onClose() }}>
+        <div ref={backdropRef} role="dialog" aria-modal="true" aria-labelledby="confirm-task-title" className="fixed inset-0 z-overlay flex items-center justify-center p-4" style={{backgroundColor: "rgba(0,0,0,0.82)"}} onKeyDown={onKeyDown} onClick={event => { if (event.target === event.currentTarget) close() }}>
             <div className="w-full max-w-md">
-                <ConfirmTaskDialog issue={issue} onCancel={onClose} onConfirm={onClose} />
+                <ConfirmTaskDialog issue={issue} starting={state.phase === 'starting'} errorMessage={state.phase === 'failed' ? state.message : undefined} onCancel={close} onConfirm={baseBranch => flow.confirm(issue, baseBranch)} />
             </div>
         </div>,
         document.body,

@@ -5,9 +5,12 @@ import { GitHubIssue } from '../../github/GitHubIssue'
 /**
  * The card of the confirmation: "Start coding task?", the repo, the issue with a link to it, the base branch (filled in with the repo's default branch), Cancel and "Start coding task".
  *
- * Enter in the base branch field confirms, like the button. It only calls `onConfirm`: what confirming does is up to the owner.
+ * Enter in the base branch field confirms, like the button. It only calls `onConfirm` with the base branch as typed: what confirming does is up to the owner.
+ *
+ * - `starting`: "Start coding task" shows a loader and Cancel is disabled. The owner ignores confirming meanwhile.
+ * - `errorMessage`: shown under the field, and the button reads "Try again".
  */
-export function ConfirmTaskDialog({ issue, onCancel, onConfirm }: { issue: GitHubIssue, onCancel: () => void, onConfirm: () => void }) {
+export function ConfirmTaskDialog({ issue, starting = false, errorMessage, onCancel, onConfirm }: { issue: GitHubIssue, starting?: boolean, errorMessage?: string, onCancel: () => void, onConfirm: (baseBranch: string) => void }) {
 
     const [baseBranch, setBaseBranch] = useState(issue.repo.defaultBranch)
 
@@ -16,7 +19,7 @@ export function ConfirmTaskDialog({ issue, onCancel, onConfirm }: { issue: GitHu
         if (event.key !== 'Enter') return
 
         event.preventDefault()
-        onConfirm()
+        onConfirm(baseBranch)
     }
 
     return (
@@ -32,9 +35,10 @@ export function ConfirmTaskDialog({ issue, onCancel, onConfirm }: { issue: GitHu
                     </Row>
                 </Stack>
                 <TextInput tone="on-dark"label="Base branch" value={baseBranch} autoComplete="off" onChange={event => setBaseBranch(event.target.value)} onKeyDown={confirmOnEnter} />
+                {errorMessage && <p role="alert" className="text-base text-danger">{errorMessage}</p>}
                 <Row gap="3" justify="end" className='pt-4'>
-                    <Button label="Cancel" variant="primary" onClick={onCancel} />
-                    <Button label="Start coding task" variant="filled" onClick={onConfirm} />
+                    <Button label="Cancel" variant="primary" disabled={starting} onClick={onCancel} />
+                    <Button label={errorMessage ? 'Try again' : 'Start coding task'} variant="filled" loading={starting} onClick={() => onConfirm(baseBranch)} />
                 </Row>
             </Stack>
         </div>

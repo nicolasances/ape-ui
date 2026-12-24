@@ -1,5 +1,6 @@
 import { TotoAPI } from 'toto-react'
 import { endpoint } from '../config/endpoints'
+import { GitHubIssue } from '../github/GitHubIssue'
 import { ApeTask } from './ApeTask'
 
 /** Reads the tasks created in a range of time. Shaped after ape-tasks: GET /tasks?from=<ISO instant>&to=<ISO instant>. */
@@ -10,13 +11,37 @@ export interface TasksHttpClient {
     fetch(api: string, path: string, options: RequestInit): Promise<Response>
 }
 
-/** Thrown when ape-tasks does not answer the list of tasks. */
+/** Thrown when ape-tasks does not answer as expected: an error status, or an answer without what the call needs. */
 export class ApeTasksAPIError extends Error {
 
     constructor(message: string) {
 
         super(message)
     }
+}
+
+/** Thrown when ape-tasks refuses to start a task (400). The message is the one of the service, fit to show to the user. */
+export class StartTaskRejectedError extends ApeTasksAPIError {
+
+    constructor(message: string) {
+
+        super(message)
+    }
+}
+
+/** The task ape-tasks started. */
+export interface StartedTask {
+    taskId: string              // The id of the new task.
+}
+
+/** The answer of POST /tasks. Only what is read is declared. */
+interface StartTaskResponse {
+    taskId?: string             // The id of the new task.
+}
+
+/** The answer of ape-tasks to a 400. */
+interface ErrorResponse {
+    message?: string            // What was wrong with the request.
 }
 
 /** The answer of GET /tasks. Only what is read is declared: unknown fields are ignored. */
@@ -30,13 +55,44 @@ interface TasksResponse {
 export class ApeTasksAPI {
 
     private readonly source: TasksSource
+    private readonly http: TasksHttpClient
 
     /**
      * @param {TasksSource} source - Test seam only. Defaults to GET /tasks on ape-tasks, through toto-react's TotoAPI.
+     * @param {TasksHttpClient} http - Test seam only. Defaults to toto-react's TotoAPI, which adds the token of the signed-in user. Used to start tasks.
      */
-    constructor(source?: TasksSource) {
+    constructor(source?: TasksSource, http?: TasksHttpClient) {
 
-        this.source = source ?? httpTasksSource(new TotoAPI(endpoint))
+        this.http = http ?? new TotoAPI(endpoint)
+        this.source = source ?? httpTasksSource(this.http)
+    }
+
+    /**
+     * Starts a coding task on an issue: POST /tasks on ape-tasks.
+     *
+     * The base branch is trimmed. If it is empty, the default branch of the repo is used, because agent-coder would otherwise use "main".
+     *
+     * @param {GitHubIssue} issue - The issue to work on.
+     * @param {string} baseBranch - The branch the agent starts from, as typed by the user.
+     *
+     * @returns {Promise<StartedTask>} The started task.
+     *
+     * @throws {StartTaskRejectedError} When ape-tasks refuses the task (400). The message is the service's.
+     * @throws {ApeTasksAPIError} When ape-tasks answers with another error status, or without a task id.
+     */
+    async startCodingTask(issue: GitHubIssue, baseBranch: string): Promise<StartedTask> {
+
+        const body = { type: 'coding', payload: { repoURL: issue.repo.cloneURL, issueURL: issue.webURL, baseBranch: baseBranch.trim() || issue.repo.defaultBranch } }
+
+        const response = await this.http.fetch('apeTasks', '/tasks', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+
+        if (!response.ok) throw await startFailure(response)
+
+        const started = await response.json() as StartTaskResponse
+
+        if (!started.taskId) throw new ApeTasksAPIError('ape-tasks answered without a task id')
+
+        return { taskId: started.taskId }
     }
 
     /**
@@ -87,6 +143,20 @@ export function httpTasksSource(http: TasksHttpClient): TasksSource {
 
         return body.tasks.map(toApeTask)
     }
+}
+
+/**
+ * @param {Response} response - The error answer of POST /tasks.
+ *
+ * @returns {Promise<ApeTasksAPIError>} A StartTaskRejectedError for a 400 with a message, else a generic ApeTasksAPIError.
+ */
+async function startFailure(response: Response): Promise<ApeTasksAPIError> {
+
+    const sent = response.status === 400 ? await response.json().catch(() => undefined) as ErrorResponse | undefined : undefined
+
+    if (sent?.message) return new StartTaskRejectedError(sent.message)
+
+    return new ApeTasksAPIError(`ape-tasks could not start the task (${response.status})`)
 }
 
 /**

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
-import { ApeTasksAPI, httpTasksSource, TasksHttpClient } from '../../apetasks/ApeTasksAPI'
+import { ApeTasksAPI, ApeTasksAPIError, httpTasksSource, StartTaskRejectedError, TasksHttpClient } from '../../apetasks/ApeTasksAPI'
 import { ApeTask } from '../../apetasks/ApeTask'
+import { GitHubIssue } from '../../github/GitHubIssue'
 
 /** A task created at the given time, with the other fields filled in. */
 function taskCreatedAt(id: string, createdAt: Date): ApeTask {
@@ -138,5 +139,96 @@ describe('httpTasksSource', () => {
         const http: TasksHttpClient = { fetch: async () => { throw new Error('offline') } }
 
         await assert.rejects(httpTasksSource(http)(from, to), /offline/)
+    })
+})
+
+/** An issue of a repo whose default branch is "develop". */
+const issue: GitHubIssue = {
+    number: 21,
+    title: 'Add a darker overlay token',
+    webURL: 'https://github.com/acme/shop/issues/21',
+    createdAt: '2026-12-20T10:00:00Z',
+    author: 'acme',
+    isPullRequest: false,
+    repo: { owner: 'acme', name: 'shop', cloneURL: 'https://github.com/acme/shop.git', webURL: 'https://github.com/acme/shop', defaultBranch: 'develop', pushedAt: '2026-12-20T10:00:00Z' },
+}
+
+describe('ApeTasksAPI.startCodingTask', () => {
+
+    it('calls POST /tasks on apeTasks with the coding payload, as JSON', async () => {
+
+        const http = clientAnswering({ taskId: 't1', taskFile: 'f' })
+
+        await new ApeTasksAPI(async () => [], http).startCodingTask(issue, 'release/1.0')
+
+        assert.equal(http.calls.length, 1)
+        assert.equal(http.calls[0].api, 'apeTasks')
+        assert.equal(http.calls[0].path, '/tasks')
+        assert.equal(http.calls[0].options.method, 'POST')
+        assert.equal((http.calls[0].options.headers as Record<string, string>)['Content-Type'], 'application/json')
+        assert.deepEqual(JSON.parse(http.calls[0].options.body as string), { type: 'coding', payload: { repoURL: 'https://github.com/acme/shop.git', issueURL: 'https://github.com/acme/shop/issues/21', baseBranch: 'release/1.0' } })
+    })
+
+    it('trims the base branch', async () => {
+
+        const http = clientAnswering({ taskId: 't1' })
+
+        await new ApeTasksAPI(async () => [], http).startCodingTask(issue, '  release/1.0 \n')
+
+        assert.equal(JSON.parse(http.calls[0].options.body as string).payload.baseBranch, 'release/1.0')
+    })
+
+    it('sends the default branch of the repo when the base branch is empty or blank', async () => {
+
+        const http = clientAnswering({ taskId: 't1' })
+        const api = new ApeTasksAPI(async () => [], http)
+
+        await api.startCodingTask(issue, '')
+        await api.startCodingTask(issue, '   ')
+
+        assert.equal(JSON.parse(http.calls[0].options.body as string).payload.baseBranch, 'develop')
+        assert.equal(JSON.parse(http.calls[1].options.body as string).payload.baseBranch, 'develop')
+    })
+
+    it('returns the id of the started task', async () => {
+
+        const started = await new ApeTasksAPI(async () => [], clientAnswering({ taskId: 't1', taskFile: 'f' })).startCodingTask(issue, 'main')
+
+        assert.equal(started.taskId, 't1')
+    })
+
+    it('rejects with the message of the service on a 400', async () => {
+
+        const api = new ApeTasksAPI(async () => [], clientAnswering({ code: 400, message: 'baseBranch must not be blank' }, 400))
+
+        await assert.rejects(api.startCodingTask(issue, 'main'), (error: Error) => error instanceof StartTaskRejectedError && error.message === 'baseBranch must not be blank')
+    })
+
+    it('rejects with a generic error on other statuses', async () => {
+
+        const api = new ApeTasksAPI(async () => [], clientAnswering({ message: 'boom' }, 500))
+
+        await assert.rejects(api.startCodingTask(issue, 'main'), (error: Error) => error instanceof ApeTasksAPIError && !(error instanceof StartTaskRejectedError) && /500/.test(error.message))
+    })
+
+    it('rejects with a generic error on a 400 without a message', async () => {
+
+        const api = new ApeTasksAPI(async () => [], clientAnswering({}, 400))
+
+        await assert.rejects(api.startCodingTask(issue, 'main'), (error: Error) => error instanceof ApeTasksAPIError && !(error instanceof StartTaskRejectedError))
+    })
+
+    it('rejects when the answer has no task id', async () => {
+
+        const api = new ApeTasksAPI(async () => [], clientAnswering({}))
+
+        await assert.rejects(api.startCodingTask(issue, 'main'), /task id/)
+    })
+
+    it('lets a network failure reach the caller', async () => {
+
+        const api = new ApeTasksAPI(async () => [], { fetch: async () => { throw new Error('offline') } })
+
+        await assert.rejects(api.startCodingTask(issue, 'main'), /offline/)
     })
 })
