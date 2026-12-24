@@ -42,7 +42,6 @@ export function RepoSearch({ text, state, onTextChange, onSelect }: { text: stri
                 role="combobox" aria-expanded={showing} aria-controls={listId} aria-autocomplete="list"
                 onChange={event => { setOpen(true); onTextChange(event.target.value) }} onKeyDown={onKeyDown} />
             {showing && <RepoSuggestions id={listId} state={state} activeIndex={activeIndex} onSelect={onSelect} />}
-            <p role="status" className="sr-only">{activeIndex >= 0 ? `${suggestions[activeIndex].name}, ${activeIndex + 1} of ${suggestions.length}` : ''}</p>
         </div>
     )
 }
