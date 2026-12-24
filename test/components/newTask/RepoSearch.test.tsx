@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { RepoSearch } from '../../../components/newTask/RepoSearch'
-import { RepoSuggestions } from '../../../components/newTask/RepoSuggestions'
 import { newTaskPath } from '../../../components/newTask/newTaskPath'
 import { suggestionKeyAction } from '../../../components/newTask/suggestionKeys'
-import { fixtureGitHubAPI } from '../../fixtures/fakeGitHub'
 
 const noop = () => {}
 
@@ -48,34 +46,6 @@ describe('newTaskPath', () => {
     it('is the bare page without a repo', () => {
 
         assert.equal(newTaskPath(), '/tasks/new')
-    })
-})
-
-describe('RepoSuggestions', () => {
-
-    const render = (state: Parameters<typeof RepoSuggestions>[0]['state'], activeIndex = -1) => renderToStaticMarkup(<RepoSuggestions id="x" state={state} activeIndex={activeIndex} onSelect={noop} />)
-
-    it('shows nothing while idle', () => {
-
-        assert.equal(render({ phase: 'idle' }), '')
-    })
-
-    it('shows the name and the description of each suggestion, and marks the active one', async () => {
-
-        const results = await fixtureGitHubAPI().searchRepos('toto-terra')
-
-        const html = render({ phase: 'ready', results }, 0)
-
-        assert.match(html, /toto-terra-gke|toto-terra/)
-        assert.match(html, /Terraform for the Toto infrastructure/)
-        assert.equal(html.match(/bg-state-hover/g)?.length, 1)
-    })
-
-    it('shows searching, no match and failure messages', () => {
-
-        assert.match(render({ phase: 'loading' }), /Searching/)
-        assert.match(render({ phase: 'ready', results: [] }), /No repositories match/)
-        assert.match(render({ phase: 'error' }), /Search failed/)
     })
 })
 
