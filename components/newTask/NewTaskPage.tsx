@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Button, Icon, Stack } from 'toto-design'
 import { GitHubAPI, RepoNotFoundError } from '../../github/GitHubAPI'
 import { GitHubIssue } from '../../github/GitHubIssue'
@@ -13,9 +13,8 @@ import { IssuesPanel } from './IssuesPanel'
 import { newTaskPath } from './newTaskPath'
 import { RecentRepos } from './RecentRepos'
 import { RepoSearch } from './RepoSearch'
-import { useSearchShortcut } from './searchShortcut'
 
-/** The New coding task screen (F02): the header, the recent repos with the search pill on the same row, and the issues. The selected repo is kept in the URL (`?repo=`). */
+/** The New coding task screen (F02): the header, the recent repos with the search on the row of the chips, and the issues. The selected repo is kept in the URL (`?repo=`). */
 export function NewTaskPage() {
 
     const router = useRouter()
@@ -24,24 +23,15 @@ export function NewTaskPage() {
     const search = useRepoSearch()
     const [pickedIssue, setPickedIssue] = useState<GitHubIssue>()
     const recentRepos = useLoaded(() => api.getRecentRepos(), 'recent-repos')
-    const searchRef = useRef<HTMLInputElement>(null)
     const issues = useLoaded(() => repoName ? api.getIssuesOfRepo(repoName) : api.getLatestIssues(), `issues:${repoName ?? ''}`, error => error instanceof RepoNotFoundError)
-
-    useSearchShortcut(searchRef, pickedIssue !== undefined)
 
     const select = (repo: GitHubRepo) => { search.clear(); router.push(newTaskPath(repo.name)) }
 
     return (
         <Stack gap="6">
             <PageHeader onBack={() => router.push('/')} />
-            <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                <div className="min-w-0 flex-1">
-                    <RecentRepos state={recentRepos.state} selectedName={repoName} onSelect={select} onRetry={recentRepos.retry} />
-                </div>
-                <div className="order-first w-full md:order-last md:w-1/4 md:shrink-0">
-                    <RepoSearch inputRef={searchRef} text={search.text} state={search.state} onTextChange={search.setText} onSelect={select} />
-                </div>
-            </div>
+            <RecentRepos state={recentRepos.state} selectedName={repoName} onSelect={select} onRetry={recentRepos.retry}
+                search={<RepoSearch text={search.text} state={search.state} onTextChange={search.setText} onSelect={select} />} />
             <IssuesPanel heading={repoName ? `Open issues in ${repoName}` : 'Latest issues'} emptyText={repoName ? `No open issues in ${repoName}` : 'No open issues'} state={issues.state} now={new Date()} onPick={setPickedIssue} onRetry={issues.retry} onClear={repoName ? () => router.push(newTaskPath()) : undefined} />
             {pickedIssue && <ConfirmTaskOverlay issue={pickedIssue} onClose={() => setPickedIssue(undefined)} />}
         </Stack>

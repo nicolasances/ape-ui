@@ -8,7 +8,7 @@ export function RepoSuggestions({ id, state, activeIndex, onSelect }: { id: stri
     if (state.phase === 'idle') return null
 
     return (
-        <div id={id} className="absolute right-0 top-full mt-1 w-max max-w-xs min-w-full z-raised-2 bg-surface-raised rounded-xl shadow-md">
+        <div id={id} className="absolute right-0 top-full mt-1 w-max max-w-xs min-w-full z-raised-2 bg-surface-raised rounded-lg shadow-md p-2">
             <Content state={state} activeIndex={activeIndex} onSelect={onSelect} />
         </div>
     )

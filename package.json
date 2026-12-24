@@ -1,6 +1,6 @@
 {
   "name": "ape-ui",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -14,7 +14,7 @@
     "next": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "toto-design": "^0.10.1",
+    "toto-design": "^0.10.2",
     "toto-react": "^3.0.0",
     "universal-cookie": "^7.2.2"
   },
